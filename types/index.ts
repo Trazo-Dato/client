@@ -9,8 +9,8 @@ export interface Student {
   _id: string
   name: string
   age: number
-  grade: string   // 'maternal' | 'jardin' | 'transicion'
-  group: string   // 'A' | 'B' | 'C'
+  grade: 'maternal' | 'jardin' | 'transicion'
+  group: string
   teacherId: string
   avatarEmoji?: string
   createdAt: string
