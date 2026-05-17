@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+/* OVA Color Palette - Trazo & Dato IA */
+@theme {
+  --color-primary: #7c3aed;
+  --color-secondary: #db2777;
+  --color-accent: #f97316;
+  --color-level-inicial: #3b82f6;
+  --color-level-proceso: #d97706;
+  --color-level-logrado: #059669;
+
+  --font-family-nunito: 'Nunito', sans-serif;
+}
