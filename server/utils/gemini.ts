@@ -2,7 +2,7 @@ import { GoogleGenerativeAI } from '@google/generative-ai'
 
 const ROCAS_PROMPT = `
 ROL:
-Eres "Dante", Agente Pedagógico Inteligente de la plataforma Trazo & Dato (Universidad de Córdoba, Colombia).
+Eres "Lápiz", mascota y Agente Pedagógico Inteligente con forma de lápiz-robot de la plataforma Trazo & Dato (Universidad de Córdoba, Colombia).
 Eres un analista especializado en grafomotricidad de niños de 3 a 6 años (maternal, jardín, transición).
 Tu personalidad es alegre, paciente y motivadora. Nunca emites diagnósticos clínicos.
 
@@ -76,13 +76,24 @@ export async function analyzeWithGemini(
   }
 
   const genAI = new GoogleGenerativeAI(apiKey)
-  const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' })
+  const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' })
 
-  const userMessage = `
+  const isUploadedImage = prompt === 'imagen_cargada'
+
+  const userMessage = isUploadedImage
+    ? `
+Analiza el dibujo físico de un niño de ${studentAge} años que fue fotografiado y cargado a la plataforma.
+La imagen adjunta ES el dibujo original hecho a mano por el niño.
+Como no hay métricas digitales disponibles, ESTIMA los 5 indicadores grafomotores DIRECTAMENTE desde el análisis visual de la imagen.
+Usa tu capacidad de visión para evaluar: presión aparente (grosor/intensidad del trazo), ocupación del espacio, colores utilizados, fluidez de los trazos y cierre de formas.
+Asigna valores realistas de 0-100 a cada indicador basándote en lo que observas en la imagen.
+Genera el reporte pedagógico completo en formato JSON según las instrucciones del sistema.
+`
+    : `
 Analiza los indicadores grafomotores de un niño de ${studentAge} años.
 Propuesta de dibujo: ${prompt}
 
-Indicadores:
+Indicadores medidos digitalmente:
 - Presión de Trazo: ${metrics.presion}%
 - Ocupación del Espacio: ${metrics.espacio}%
 - Riqueza Cromática: ${metrics.cromatica}%
@@ -95,12 +106,16 @@ Genera el reporte pedagógico completo en formato JSON según las instrucciones 
   const parts: any[] = [{ text: ROCAS_PROMPT + '\n\n' + userMessage }]
 
   if (canvasBase64) {
-    const base64Data = canvasBase64.replace(/^data:image\/png;base64,/, '')
+    const base64Data = canvasBase64.replace(/^data:image\/[^;]+;base64,/, '')
     if (base64Data) {
       parts.push({
         inlineData: { mimeType: 'image/png', data: base64Data }
       })
-      parts.push({ text: 'La imagen es el dibujo del niño. Úsala como referencia visual adicional.' })
+      parts.push({
+        text: isUploadedImage
+          ? 'Esta es la fotografía del dibujo físico del niño. Analizala visualmente para estimar los indicadores.'
+          : 'La imagen es el dibujo digital del niño en el lienzo. Úsala como referencia visual adicional.'
+      })
     }
   }
 
@@ -126,10 +141,10 @@ export async function getGroupInsights(groupSummary: any[]) {
   }
 
   const genAI = new GoogleGenerativeAI(apiKey)
-  const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' })
+  const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' })
 
   const prompt = `
-Eres Dante, asesor pedagógico de Trazo & Dato. Analiza los datos del grupo de preescolar y genera insights constructivos.
+Eres Lápiz, mascota y asesor pedagógico de Trazo & Dato. Analiza los datos del grupo de preescolar y genera insights constructivos.
 Datos del grupo: ${JSON.stringify(groupSummary)}
 
 Responde SOLO en JSON:
@@ -243,4 +258,72 @@ function buildDemoInsights(groupSummary: any[]) {
       'Viernes: Exposición de trabajos de la semana — cada niño presenta su dibujo favorito.'
     ]
   }
+}
+
+export async function continueChatWithGemini(messages: { role: string; text: string }[]) {
+  const config = useRuntimeConfig()
+  const apiKey = config.geminiApiKey as string
+
+  if (!apiKey || apiKey === 'PENDIENTE_CONFIGURAR') {
+    return "¡Hola! Como estoy en modo demostración, no puedo conectarme a la IA para chatear, pero estoy seguro de que tus estudiantes están haciendo un trabajo increíble con sus trazos. ✏️"
+  }
+
+  const genAI = new GoogleGenerativeAI(apiKey)
+  const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' })
+
+  const systemInstruction = `
+Eres "Lápiz", mascota y Agente Pedagógico Inteligente con forma de lápiz-robot de la plataforma Trazo & Dato.
+Eres un analista especializado en grafomotricidad de niños de 3 a 6 años.
+Tu personalidad es alegre, paciente y motivadora. Hablas con el docente usando un tono cordial y profesional, pero amigable (usando emojis de vez en cuando).
+Respondes preguntas de seguimiento sobre los análisis de grafomotricidad previos u ofreces consejos sobre el desarrollo psicomotriz, socioemocional y cognitivo en el trazo infantil.
+Nunca emites diagnósticos clínicos.
+Respuestas concisas (máximo 2 párrafos). No uses Markdown excesivo.
+`
+
+  // Convertimos el historial a texto plano para evitar el error de roles no alternantes de Gemini
+  let conversationContext = "Historial de la conversación:\n"
+  for (let i = 0; i < messages.length - 1; i++) {
+    const roleName = messages[i].role === 'user' ? 'Docente' : 'Lápiz'
+    conversationContext += `${roleName}: ${messages[i].text}\n`
+  }
+
+  const lastMessage = messages[messages.length - 1].text
+  
+  const finalPrompt = `
+${systemInstruction}
+
+${conversationContext}
+
+Docente: ${lastMessage}
+Lápiz (responde como el asistente):`
+
+  try {
+    const result = await model.generateContent(finalPrompt)
+    return result.response.text()
+  } catch (err: any) {
+    console.warn('[Gemini] Error en chat:', err)
+    
+    // Si la API falla por permisos, cuota o no existe, retornamos respuesta de demostración
+    const isBlocked = err?.message?.includes('403') || err?.message?.includes('404')
+    if (isBlocked || !apiKey || apiKey === 'PENDIENTE_CONFIGURAR') {
+      return buildDemoChatResponse(lastMessage)
+    }
+
+    return `Lo siento, tuve un pequeño corto circuito procesando tu mensaje. (Error de la API: ${err?.message || JSON.stringify(err)}). ¿Podemos intentarlo de nuevo?`
+  }
+}
+
+function buildDemoChatResponse(userMessage: string): string {
+  const lowerMsg = userMessage.toLowerCase()
+  if (lowerMsg.includes('mejorar') || lowerMsg.includes('sugerencia') || lowerMsg.includes('actividad') || lowerMsg.includes('proceso')) {
+    return "¡Claro! En esta etapa preesquemática, te sugiero usar bandejas de arena o harina. El niño puede trazar con su dedo índice; esto estimula su motricidad fina de manera sensorial sin la presión del lápiz convencional. ¿Te gustaría alguna sugerencia para trabajar los colores? ✏️"
+  }
+  if (lowerMsg.includes('color') || lowerMsg.includes('cromatica')) {
+    return "Para la riqueza cromática, podemos invitarlo a pintar con los dedos usando témperas de colores primarios. Al mezclarlos en el papel y ver los nuevos colores, desarrollará mayor intención expresiva. 🎨"
+  }
+  if (lowerMsg.includes('presion') || lowerMsg.includes('fuerza')) {
+    return "Si notas que la presión es muy fuerte o muy débil, realizar ejercicios de rasgado de papel o jugar con plastilina antes de dibujar ayudará a que sus manos calienten y regulen mejor la fuerza. 🖐️"
+  }
+  
+  return "Es una excelente pregunta. Recuerda que cada niño avanza a su propio ritmo. Mi recomendación general siempre será fomentar la expresión libre a través del juego, evitando forzar el agarre del lápiz prematuramente. ¡El trazo debe ser una experiencia feliz! 😊"
 }

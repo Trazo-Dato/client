@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Laboratorio del Dibujo Infantil</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f5f0ff;
+      color: #1f2937;
+      min-height: 100vh
+    }
+
+    .screen {
+      display: none
+    }
+
+    .screen.active {
+      display: block
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 99;
+      background: linear-gradient(135deg, #6d28d9, #be185d);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, .2)
+    }
+
+    nav span.logo {
+      color: #fff;
+      font-weight: 900;
+      font-size: 16px;
+      margin-right: 6px
+    }
+
+    .nbtn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+      font-family: inherit;
+      transition: all .2s
+    }
+
+    .nbtn.on {
+      background: #fff;
+      color: #6d28d9
+    }
+
+    .nbtn:not(.on) {
+      background: rgba(255, 255, 255, .2);
+      color: #fff
+    }
+
+    .pts-box {
+      margin-left: auto;
+      background: rgba(255, 255, 255, .15);
+      border-radius: 999px;
+      padding: 6px 16px;
+      color: #fff;
+      font-weight: 900;
+      font-size: 15px
+    }
+
+    .page {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 14px 48px
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 900;
+      margin-bottom: 6px
+    }
+
+    h2 {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 10px
+    }
+
+    h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 8px
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 2px 14px rgba(0, 0, 0, .07);
+      margin-bottom: 16px
+    }
+
+    .grid2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px
+    }
+
+    .grid3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #6d28d9, #be185d, #ea580c);
+      border-radius: 24px;
+      padding: 28px;
+      color: #fff;
+      text-align: center;
+      margin-bottom: 20px
+    }
+
+    .hero p {
+      opacity: .9;
+      font-size: 15px;
+      margin-top: 8px;
+      line-height: 1.7
+    }
+
+    .chip {
+      display: inline-block;
+      background: rgba(255, 255, 255, .2);
+      color: #fff;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      margin: 3px
+    }
+
+    .bar-wrap {
+      background: #f3f4f6;
+      border-radius: 999px;
+      height: 14px;
+      overflow: hidden;
+      margin: 4px 0 10px
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width .6s ease
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #374151
+    }
+
+    .row-sb {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px
+    }
+
+    input[type=range] {
+      width: 100%;
+      accent-color: #6d28d9;
+      height: 6px;
+      border-radius: 4px;
+      cursor: pointer;
+      display: block;
+      margin-bottom: 2px
+    }
+
+    .tag {
+      font-size: 11px;
+      color: #9ca3af;
+      display: flex;
+      justify-content: space-between
+    }
+
+    .result-box {
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 14px;
+      line-height: 1.7;
+      margin-top: 10px
+    }
+
+    .rec-box {
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 14px;
+      line-height: 1.7;
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      color: #14532d;
+      margin-top: 10px
+    }
+
+    /* Quiz */
+    .opt {
+      width: 100%;
+      text-align: left;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 2px solid #e5e7eb;
+      background: #fff;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      color: #374151;
+      transition: all .2s;
+      margin-bottom: 8px;
+      display: block
+    }
+
+    .opt:hover {
+      border-color: #a78bfa;
+      background: #faf5ff
+    }
+
+    .opt.ok {
+      border-color: #22c55e;
+      background: #f0fdf4;
+      color: #15803d;
+      pointer-events: none
+    }
+
+    .opt.no {
+      border-color: #ef4444;
+      background: #fef2f2;
+      color: #dc2626;
+      pointer-events: none
+    }
+
+    .opt.dim {
+      pointer-events: none;
+      opacity: .6
+    }
+
+    .fb {
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 13px;
+      line-height: 1.7;
+      margin-top: 10px
+    }
+
+    .fb.ok {
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      color: #14532d
+    }
+
+    .fb.no {
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      color: #991b1b
+    }
+
+    .pbar {
+      height: 10px;
+      border-radius: 999px;
+      background: #e9d5ff;
+      overflow: hidden;
+      margin-bottom: 16px
+    }
+
+    .pfill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #6d28d9, #be185d);
+      transition: width .4s
+    }
+
+    .btnp {
+      background: linear-gradient(135deg, #6d28d9, #be185d);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 28px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 4px 14px rgba(109, 40, 217, .3);
+      transition: transform .2s
+    }
+
+    .btnp:hover {
+      transform: translateY(-2px)
+    }
+
+    .btns {
+      background: #fff;
+      border: 2px solid #ddd6fe;
+      border-radius: 999px;
+      padding: 11px 24px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #6d28d9;
+      font-family: inherit;
+      transition: all .2s
+    }
+
+    .btns:hover {
+      background: #f3e8ff
+    }
+
+    .lvl-chip {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 800
+    }
+
+    /* Badges */
+    .badge-g {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px
+    }
+
+    .bdg {
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      border: 2px solid transparent;
+      transition: transform .2s
+    }
+
+    .bdg:hover {
+      transform: translateY(-3px)
+    }
+
+    .bdg.locked {
+      opacity: .3;
+      filter: grayscale(1)
+    }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px
+    }
+
+    th {
+      text-align: left;
+      padding: 8px 10px;
+      color: #6b7280;
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      border-bottom: 2px solid #f3f4f6
+    }
+
+    td {
+      padding: 10px;
+      border-bottom: 1px solid #f9fafb;
+      vertical-align: top;
+      line-height: 1.5
+    }
+
+    tr:last-child td {
+      border-bottom: none
+    }
+
+    tr:nth-child(even) {
+      background: #fafafa
+    }
+
+    /* Canvas charts */
+    canvas.chart {
+      border-radius: 14px;
+      width: 100%;
+      background: #fafafa
+    }
+
+    .confetti-p {
+      position: fixed;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      pointer-events: none;
+      animation: cf 2s ease forwards;
+      z-index: 999
+    }
+
+    @keyframes cf {
+      0% {
+        transform: translateY(-10px) rotate(0);
+        opacity: 1
+      }
+
+      100% {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav>
+    <span class="logo">🔬 Lab Dibujo</span>
+    <button class="nbtn on" id="n0" onclick="go(0)">📊 Infografía</button>
+    <button class="nbtn" id="n1" onclick="go(1)">🎛️ Simulador</button>
+    <button class="nbtn" id="n2" onclick="go(2)">🧠 Cuestionario</button>
+    <button class="nbtn" id="n3" onclick="go(3)">🏅 Logros</button>
+    <div class="pts-box">⭐ <span id="gpts">0</span> pts</div>
+  </nav>
+
+  <!-- ══════ PANTALLA 0: INFOGRAFÍA ══════ -->
+  <div id="s0" class="screen active">
+    <div class="page">
+      <div class="hero">
+        <div style="font-size:48px">🎨🔬</div>
+        <h1 style="color:#fff;font-size:22px;margin-top:8px">El Dibujo Infantil como Artefacto Tecnológico</h1>
+        <p>Análisis de <strong>Densidad de Trazo</strong> y <strong>Riqueza Cromática</strong> para identificar estados
+          emocionales y fatiga física — Grado Transición · MEN Colombia</p>
+        <div style="margin-top:12px">
+          <span class="chip">📚 MEN Colombia</span><span class="chip">🧠 Neuroeducación</span><span class="chip">Viktor
+            Lowenfeld</span><span class="chip">Golomb 2004</span>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <!-- Densidad -->
+        <div class="card" style="border-left:5px solid #6d28d9">
+          <h2 style="color:#6d28d9">〰️ Densidad de Trazo</h2>
+          <p style="font-size:13px;color:#6b7280;margin-bottom:14px">Indicador del estado psicomotor</p>
+          <label>Firmeza <span style="color:#6d28d9;float:right">↔ Seguridad emocional</span></label>
+          <div class="bar-wrap">
+            <div class="bar-fill" style="width:75%;background:linear-gradient(90deg,#a78bfa,#6d28d9)"></div>
+          </div>
+          <label>Repetición <span style="color:#be185d;float:right">↔ Ansiedad / Control</span></label>
+          <div class="bar-wrap">
+            <div class="bar-fill" style="width:55%;background:linear-gradient(90deg,#f9a8d4,#be185d)"></div>
+          </div>
+          <label>Presión <span style="color:#ea580c;float:right">↔ Tensión / Vitalidad</span></label>
+          <div class="bar-wrap">
+            <div class="bar-fill" style="width:80%;background:linear-gradient(90deg,#fdba74,#ea580c)"></div>
+          </div>
+          <div class="result-box" style="background:#f3e8ff;color:#4c1d95">
+            <strong>Trazo firme y continuo:</strong> concentración y bienestar.<br>
+            <strong>Trazo fragmentado:</strong> posible fatiga o tensión emocional (Lowenfeld, 1961).
+          </div>
+        </div>
+        <!-- Cromática -->
+        <div class="card" style="border-left:5px solid #be185d">
+          <h2 style="color:#be185d">🌈 Riqueza Cromática</h2>
+          <p style="font-size:13px;color:#6b7280;margin-bottom:14px">Indicador del estado afectivo</p>
+          <label>Variedad <span style="color:#7c3aed;float:right">↔ Apertura emocional</span></label>
+          <div class="bar-wrap">
+            <div class="bar-fill" style="width:85%;background:linear-gradient(90deg,#c4b5fd,#7c3aed)"></div>
+          </div>
+          <label>Contraste <span style="color:#0891b2;float:right">↔ Energía / Conflicto</span></label>
+          <div class="bar-wrap">
+            <div class="bar-fill" style="width:60%;background:linear-gradient(90deg,#67e8f9,#0891b2)"></div>
+          </div>
+          <label>Saturación <span style="color:#16a34a;float:right">↔ Bienestar / Alegría</span></label>
+          <div class="bar-wrap">
+            <div class="bar-fill" style="width:70%;background:linear-gradient(90deg,#86efac,#16a34a)"></div>
+          </div>
+          <div class="result-box" style="background:#fdf2f8;color:#831843">
+            <strong>Alta variedad cromática:</strong> estado emocional activo y positivo.<br>
+            <strong>Monocromía:</strong> posible fatiga, tristeza o inhibición (Golomb, 2004).
+          </div>
+        </div>
+      </div>
+
+      <!-- Gráficos nativos -->
+      <div class="grid2" style="margin-bottom:16px">
+        <div class="card" style="text-align:center">
+          <h3>📡 Perfil de Desarrollo</h3>
+          <canvas id="radarC" class="chart" height="220"></canvas>
+        </div>
+        <div class="card" style="text-align:center">
+          <h3>📈 Trazo–Emoción</h3>
+          <canvas id="barC" class="chart" height="220"></canvas>
+        </div>
+      </div>
+
+      <!-- Tabla señales -->
+      <div class="card" style="margin-bottom:16px">
+        <h2>🔎 Señales → Indicadores Diagnósticos</h2>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Señal Observable</th>
+                <th>Métrica</th>
+                <th>Posible Indicador</th>
+                <th>Acción Docente</th>
+              </tr>
+            </thead>
+            <tbody id="sigTb"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- MEN -->
+      <div class="card"
+        style="background:linear-gradient(135deg,#eff6ff,#f0fdf4);border:2px solid #bfdbfe;margin-bottom:20px">
+        <div style="display:flex;gap:14px;align-items:flex-start">
+          <span style="font-size:32px">🇨🇴</span>
+          <div>
+            <h3 style="color:#1e40af">Alineación con el MEN Colombia</h3>
+            <p style="font-size:14px;color:#1e3a8a;line-height:1.8">Los <strong>Referentes Técnicos de Educación
+                Inicial</strong> (MEN, 2014) establecen que el arte activa simultáneamente la dimensión
+              <strong>corporal</strong> (grafomotricidad), <strong>artística</strong> (expresión plástica) y
+              <strong>personal-social</strong> (comunicación de emociones). El análisis formativo —sin etiquetas
+              punitivas— respeta el principio de <em>actividad rectora del juego</em>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align:center"><button class="btnp" onclick="go(1)">🎛️ Ir al Simulador →</button></div>
+    </div>
+  </div>
+
+  <!-- ══════ PANTALLA 1: SIMULADOR ══════ -->
+  <div id="s1" class="screen">
+    <div class="page">
+      <div style="text-align:center;margin-bottom:20px">
+        <div style="font-size:44px">🎛️</div>
+        <h1 style="color:#6d28d9">Simulador de Métricas</h1>
+        <p style="color:#6b7280;font-size:14px;margin-top:6px">Ajusta los parámetros y observa el diagnóstico en tiempo
+          real.</p>
+      </div>
+      <div class="grid2">
+        <!-- Sliders -->
+        <div class="card">
+          <h3>⚙️ Parámetros del Dibujo</h3>
+          <div id="sliders"></div>
+        </div>
+        <!-- Resultados -->
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card">
+            <h3>💜 Estado Emocional</h3>
+            <div style="display:flex;align-items:center;gap:12px">
+              <span id="eEmoji" style="font-size:42px">😊</span>
+              <div style="flex:1">
+                <div id="eLabel" style="font-weight:800;font-size:16px;color:#6d28d9;margin-bottom:5px">Tranquilo</div>
+                <div class="bar-wrap">
+                  <div class="bar-fill" id="eBar" style="width:65%;background:linear-gradient(90deg,#a78bfa,#6d28d9)">
+                  </div>
+                </div>
+                <div class="tag"><span>Retraído</span><span>Activo</span></div>
+              </div>
+            </div>
+            <div id="eDesc" class="result-box" style="background:#f3e8ff;color:#4c1d95;font-size:13px"></div>
+          </div>
+          <div class="card">
+            <h3>⚡ Nivel de Fatiga</h3>
+            <div style="display:flex;align-items:center;gap:12px">
+              <span id="fEmoji" style="font-size:42px">🌟</span>
+              <div style="flex:1">
+                <div id="fLabel" style="font-weight:800;font-size:16px;color:#ea580c;margin-bottom:5px">Descansado</div>
+                <div class="bar-wrap">
+                  <div class="bar-fill" id="fBar" style="width:15%;background:linear-gradient(90deg,#22c55e,#ea580c)">
+                  </div>
+                </div>
+                <div class="tag"><span>Descansado</span><span>Muy fatigado</span></div>
+              </div>
+            </div>
+            <div id="fDesc" class="result-box" style="background:#fff7ed;color:#9a3412;font-size:13px"></div>
+          </div>
+          <div class="card">
+            <h3 style="color:#15803d">✅ Recomendación Docente</h3>
+            <div id="rec" style="font-size:14px;color:#166534;line-height:1.7"></div>
+          </div>
+        </div>
+      </div>
+      <!-- Mini gráfico barras -->
+      <div class="card" style="margin-top:4px">
+        <h3 style="text-align:center">📊 Visualización de Métricas</h3>
+        <canvas id="simC" class="chart" height="90"></canvas>
+      </div>
+      <div style="text-align:center;margin-top:16px"><button class="btnp" onclick="go(2)">🧠 Ir al Cuestionario
+          →</button></div>
+    </div>
+  </div>
+
+  <!-- ══════ PANTALLA 2: CUESTIONARIO ══════ -->
+  <div id="s2" class="screen">
+    <div class="page">
+      <!-- Intro -->
+      <div id="qIntro">
+        <div style="text-align:center;margin-bottom:22px">
+          <div style="font-size:48px">🧠</div>
+          <h1 style="color:#6d28d9;margin-top:8px">Cuestionario del Investigador</h1>
+          <p style="color:#6b7280;font-size:14px;margin-top:6px">¡Pon a prueba tus conocimientos sobre el dibujo
+            infantil!</p>
+        </div>
+        <div class="grid3" style="margin-bottom:22px">
+          <div class="card" style="text-align:center;border:2px solid #ddd6fe">
+            <div style="font-size:28px">🌱</div>
+            <h3 style="color:#6d28d9;margin:8px 0 4px">Exploración</h3>
+            <p style="font-size:12px;color:#6b7280">Nivel básico · +10 pts c/u</p>
+          </div>
+          <div class="card" style="text-align:center;border:2px solid #f9a8d4">
+            <div style="font-size:28px">🔬</div>
+            <h3 style="color:#be185d;margin:8px 0 4px">Integración</h3>
+            <p style="font-size:12px;color:#6b7280">Nivel medio · +20 pts c/u</p>
+          </div>
+          <div class="card" style="text-align:center;border:2px solid #fed7aa">
+            <div style="font-size:28px">🚀</div>
+            <h3 style="color:#ea580c;margin:8px 0 4px">Innovación</h3>
+            <p style="font-size:12px;color:#6b7280">Nivel avanzado · +30 pts c/u</p>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+          <button class="btnp" onclick="startQ('Exploración')">🌱 Exploración</button>
+          <button class="btns" onclick="startQ('Integración')">🔬 Integración</button>
+          <button class="btns" onclick="startQ('Innovación')">🚀 Innovación</button>
+        </div>
+      </div>
+      <!-- Activo -->
+      <div id="qActive" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <span id="qLvl" class="lvl-chip"></span>
+          <span id="qCnt" style="font-size:13px;color:#6b7280;font-weight:700"></span>
+          <span style="font-weight:900;color:#6d28d9">⭐ <span id="qSc">0</span></span>
+        </div>
+        <div class="pbar">
+          <div class="pfill" id="qPb" style="width:0%"></div>
+        </div>
+        <div class="card">
+          <div id="qTxt" style="font-size:17px;font-weight:700;line-height:1.6;margin-bottom:16px"></div>
+          <div id="qOpts"></div>
+        </div>
+        <div id="qFb" style="display:none;margin-bottom:14px"></div>
+        <div style="text-align:center">
+          <button id="qNxt" class="btnp" style="display:none" onclick="nextQ()">Siguiente →</button>
+        </div>
+      </div>
+      <!-- Resultados -->
+      <div id="qRes" style="display:none;text-align:center">
+        <div id="rEmoji" style="font-size:56px;margin-bottom:10px"></div>
+        <h2 id="rTitle" style="color:#6d28d9;margin-bottom:8px"></h2>
+        <p id="rDesc" style="color:#6b7280;margin-bottom:18px;font-size:15px"></p>
+        <div class="grid3" style="margin-bottom:20px">
+          <div class="card">
+            <div style="font-size:11px;font-weight:800;color:#6b7280;text-transform:uppercase">Puntos</div>
+            <div id="rPts" style="font-size:30px;font-weight:900;color:#6d28d9"></div>
+          </div>
+          <div class="card">
+            <div style="font-size:11px;font-weight:800;color:#6b7280;text-transform:uppercase">Correctas</div>
+            <div id="rCorr" style="font-size:30px;font-weight:900;color:#16a34a"></div>
+          </div>
+          <div class="card">
+            <div style="font-size:11px;font-weight:800;color:#6b7280;text-transform:uppercase">Nivel</div>
+            <div id="rLvl" style="font-size:16px;font-weight:900;color:#ea580c;margin-top:4px"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+          <button class="btnp" onclick="showIntro()">🔄 Volver a jugar</button>
+          <button class="btns" onclick="go(3)">🏅 Ver logros</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════ PANTALLA 3: LOGROS ══════ -->
+  <div id="s3" class="screen">
+    <div class="page">
+      <div style="text-align:center;margin-bottom:20px">
+        <div style="font-size:44px">🏅</div>
+        <h1 style="color:#6d28d9;margin-top:8px">Mis Logros</h1>
+      </div>
+      <div class="card"
+        style="background:linear-gradient(135deg,#6d28d9,#be185d);color:#fff;text-align:center;margin-bottom:20px">
+        <p style="font-size:13px;opacity:.8;margin-bottom:4px">Puntos Totales</p>
+        <div id="tPts" style="font-size:48px;font-weight:900">0</div>
+        <div id="rankLbl"
+          style="background:rgba(255,255,255,.2);border-radius:999px;padding:6px 18px;display:inline-block;font-weight:800;margin-top:10px;font-size:14px">
+          🌱 Semilla Investigadora</div>
+      </div>
+      <h2 style="margin-bottom:14px">🎖️ Insignias de "Pequeño Investigador"</h2>
+      <div class="badge-g" id="bdgGrid" style="margin-bottom:24px"></div>
+      <div class="card">
+        <h3 style="margin-bottom:10px">📝 Historial</h3>
+        <div id="hist" style="max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:8px">
+          <p style="color:#9ca3af;font-size:13px;text-align:center;padding:14px">Sin actividad aún.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ══ NAV ══
+    function go(i) {
+      [0, 1, 2, 3].forEach(j => {
+        document.getElementById('s' + j).classList.toggle('active', j === i);
+        const nb = document.getElementById('n' + j);
+        nb.classList.toggle('on', j === i);
+      });
+      if (i === 1 && !simReady) initSim();
+      if (i === 3) refreshAwards();
+      window.scrollTo(0, 0);
+    }
+
+    // ══ INFOGRAFÍA ══
+    const sigs = [
+      ['Trazo tembloroso', 'Firmeza baja', 'Fatiga motriz o tensión', 'Pausa + relajación corporal'],
+      ['Trazos compulsivos repetidos', 'Repetición alta', 'Ansiedad o necesidad de control', 'Ambiente libre, sin presión'],
+      ['Presión intensa, papel marcado', 'Presión alta', 'Tensión muscular o frustración', 'Grafomotricidad suave'],
+      ['Solo 1–2 colores', 'Variedad baja', 'Inhibición emocional', 'Enriquecer oferta cromática'],
+      ['Colores vivos y variados', 'Variedad alta', 'Estado positivo activo', 'Ambiente estimulante'],
+      ['Colores apagados o negros', 'Saturación baja', 'Posible tristeza o malestar', 'Escucha activa, diálogo'],
+      ['Líneas largas continuas', 'Firmeza alta', 'Seguridad y concentración', 'Proyectos más complejos'],
+    ];
+    (function buildSigs() {
+      const tb = document.getElementById('sigTb');
+      sigs.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = r.map((c, i) => `<td style="color:${['#374151', '#6d28d9', '#ea580c', '#16a34a'][i]};font-weight:${i === 0 ? 700 : 600}">${c}</td>`).join('');
+        tb.appendChild(tr);
+      });
+    })();
+
+    // ══ CANVAS CHARTS (nativos) ══
+    function drawRadar() {
+      const cv = document.getElementById('radarC');
+      cv.width = cv.offsetWidth || 320; cv.height = 220;
+      const cx = cv.width / 2, cy = cv.height / 2, r = Math.min(cx, cy) - 28;
+      const ctx = cv.getContext('2d');
+      const labels = ['Firmeza', 'Repetición', 'Presión', 'Variedad', 'Contraste', 'Saturación'];
+      const d1 = [75, 45, 65, 75, 60, 70];
+      const d2 = [30, 80, 85, 30, 40, 25];
+      const n = labels.length;
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      // grid
+      for (let ring = 1; ring <= 4; ring++) {
+        ctx.beginPath();
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+          const x = cx + Math.cos(a) * r * (ring / 4);
+          const y = cy + Math.sin(a) * r * (ring / 4);
+          i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.closePath(); ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 1; ctx.stroke();
+      }
+      // axes
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+        ctx.strokeStyle = '#d1d5db'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = '#374151'; ctx.font = 'bold 10px Segoe UI'; ctx.textAlign = 'center';
+        ctx.fillText(labels[i], cx + Math.cos(a) * (r + 16), cy + Math.sin(a) * (r + 16) + 3);
+      }
+      function poly(data, fill, stroke) {
+        ctx.beginPath();
+        data.forEach((v, i) => {
+          const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+          const x = cx + Math.cos(a) * r * (v / 100);
+          const y = cy + Math.sin(a) * r * (v / 100);
+          i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        });
+        ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke();
+      }
+      poly(d1, 'rgba(109,40,217,.15)', '#6d28d9');
+      poly(d2, 'rgba(190,24,93,.1)', '#be185d');
+      ctx.font = 'bold 10px Segoe UI'; ctx.fillStyle = '#6d28d9'; ctx.fillRect(cx - 60, cy + r + 14, 12, 8); ctx.fillStyle = '#374151'; ctx.textAlign = 'left'; ctx.fillText('Desarrollo típico', cx - 44, cy + r + 21);
+      ctx.fillStyle = '#be185d'; ctx.fillRect(cx + 20, cy + r + 14, 12, 8); ctx.fillStyle = '#374151'; ctx.fillText('Con fatiga', cx + 36, cy + r + 21);
+    }
+
+    function drawBar() {
+      const cv = document.getElementById('barC');
+      cv.width = cv.offsetWidth || 320; cv.height = 220;
+      const ctx = cv.getContext('2d');
+      const labels = ['Alegría', 'Calma', 'Tristeza', 'Ansiedad', 'Fatiga', 'Euforia'];
+      const d1 = [85, 70, 30, 75, 60, 90];
+      const d2 = [90, 60, 25, 50, 30, 85];
+      const W = cv.width, H = cv.height, pad = 36, bw = 12, gap = 6;
+      const gW = (W - pad * 2) / labels.length;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#f9fafb'; ctx.fillRect(0, 0, W, H);
+      // grid lines
+      for (let g = 0; g <= 4; g++) {
+        const y = H - pad - (g / 4) * (H - pad * 2);
+        ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(W - 10, y);
+        ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = '#9ca3af'; ctx.font = '9px Segoe UI'; ctx.textAlign = 'right';
+        ctx.fillText(g * 25 + '%', pad - 3, y + 3);
+      }
+      labels.forEach((l, i) => {
+        const x = pad + i * gW + gW / 2;
+        const h1 = (d1[i] / 100) * (H - pad * 2);
+        const h2 = (d2[i] / 100) * (H - pad * 2);
+        ctx.fillStyle = 'rgba(109,40,217,.75)'; ctx.fillRect(x - bw - gap / 2, H - pad - h1, bw, h1);
+        ctx.fillStyle = 'rgba(190,24,93,.7)'; ctx.fillRect(x + gap / 2, H - pad - h2, bw, h2);
+        ctx.fillStyle = '#374151'; ctx.font = '9px Segoe UI'; ctx.textAlign = 'center'; ctx.fillText(l, x, H - 6);
+      });
+      ctx.fillStyle = '#6d28d9'; ctx.fillRect(W / 2 - 70, 8, 10, 8); ctx.fillStyle = '#374151'; ctx.font = '9px Segoe UI'; ctx.textAlign = 'left'; ctx.fillText('Trazo denso', W / 2 - 56, 16);
+      ctx.fillStyle = '#be185d'; ctx.fillRect(W / 2 + 10, 8, 10, 8); ctx.fillText('Riqueza cromática', W / 2 + 24, 16);
+    }
+
+    setTimeout(() => { drawRadar(); drawBar(); }, 100);
+
+    // ══ SIMULADOR ══
+    let simReady = false, simCtx;
+    const sliderDef = [
+      { id: 's-fi', label: 'Firmeza del trazo', min: 0, max: 100, val: 60, col: '#6d28d9', lo: 'Tembloroso', hi: 'Firme' },
+      { id: 's-re', label: 'Repetición', min: 0, max: 100, val: 40, col: '#be185d', lo: 'Espontáneo', hi: 'Repetitivo' },
+      { id: 's-pr', label: 'Presión aparente', min: 0, max: 100, val: 70, col: '#ea580c', lo: 'Suave', hi: 'Fuerte' },
+      { id: 's-va', label: 'Variedad cromática', min: 0, max: 100, val: 75, col: '#7c3aed', lo: 'Monocromía', hi: 'Alta variedad' },
+      { id: 's-sa', label: 'Saturación cromática', min: 0, max: 100, val: 65, col: '#16a34a', lo: 'Apagado', hi: 'Saturado' },
+    ];
+
+    function initSim() {
+      simReady = true;
+      const cont = document.getElementById('sliders');
+      cont.innerHTML = '';
+      sliderDef.forEach(s => {
+        cont.innerHTML += `
+      <div style="margin-bottom:16px">
+        <div class="row-sb"><label>${s.label}</label><span id="v${s.id}" style="font-weight:800;color:${s.col};font-size:13px">${s.val}%</span></div>
+        <input type="range" min="${s.min}" max="${s.max}" value="${s.val}" id="${s.id}" oninput="calcSim()" style="accent-color:${s.col}">
+        <div class="tag"><span>${s.lo}</span><span>${s.hi}</span></div>
+      </div>`;
+      });
+      // sim chart
+      const cv = document.getElementById('simC');
+      cv.width = cv.offsetWidth || 600; cv.height = 90;
+      simCtx = cv.getContext('2d');
+      calcSim();
+      unlockBdg('primer-trazo'); addPts(5, 'Exploró el simulador');
+    }
+
+    function calcSim() {
+      const get = id => parseInt(document.getElementById(id)?.value || 0);
+      const fi = get('s-fi'), re = get('s-re'), pr = get('s-pr'), va = get('s-va'), sa = get('s-sa');
+      sliderDef.forEach(s => { const el = document.getElementById('v' + s.id); if (el) el.textContent = get(s.id) + '%'; });
+      const emo = Math.round(fi * .3 + va * .4 + sa * .3);
+      const fat = Math.round((100 - fi) * .35 + re * .35 + pr * .3);
+      document.getElementById('eBar').style.width = emo + '%';
+      document.getElementById('fBar').style.width = fat + '%';
+      let eEmoji, eLabel, eDesc;
+      if (emo >= 75) { eEmoji = '😄'; eLabel = 'Muy activo y feliz'; eDesc = 'Alta variedad cromática y trazos firmes indican apertura al aprendizaje. Ideal para actividades creativas.'; }
+      else if (emo >= 50) { eEmoji = '😊'; eLabel = 'Tranquilo y feliz'; eDesc = 'Equilibrio emocional adecuado. Buen momento para exploración libre o juego simbólico.'; }
+      else if (emo >= 30) { eEmoji = '😐'; eLabel = 'Neutro / reservado'; eDesc = 'Indicios de inhibición. Considerar estrategias de motivación y ambiente más cálido.'; }
+      else { eEmoji = '😔'; eLabel = 'Retraído o triste'; eDesc = 'Baja variedad y trazos poco firmes sugieren malestar. Se recomienda escucha activa y bienestar socioemocional.'; }
+      let fEmoji, fLabel, fDesc;
+      if (fat >= 70) { fEmoji = '😴'; fLabel = 'Muy fatigado'; fDesc = 'Pausar actividades motrices finas. Ofrecer descanso activo y movimiento grueso.'; }
+      else if (fat >= 45) { fEmoji = '😓'; fLabel = 'Algo cansado'; fDesc = 'Reducir duración de la sesión. Alternar con movimiento corporal amplio.'; }
+      else if (fat >= 20) { fEmoji = '🙂'; fLabel = 'Ligeramente activo'; fDesc = 'Estado motor adecuado. Puede continuar actividades de grafomotricidad fina.'; }
+      else { fEmoji = '🌟'; fLabel = 'Descansado'; fDesc = 'Excelente disposición psicomotora. Energía óptima para el aprendizaje.'; }
+      document.getElementById('eEmoji').textContent = eEmoji;
+      document.getElementById('eLabel').textContent = eLabel;
+      document.getElementById('eDesc').textContent = eDesc;
+      document.getElementById('fEmoji').textContent = fEmoji;
+      document.getElementById('fLabel').textContent = fLabel;
+      document.getElementById('fDesc').textContent = fDesc;
+      let rec;
+      if (fat >= 70) rec = '⚠️ Prioridad: descanso físico inmediato. Suspender actividades de escritura y dibujo mínimo 15 min. Activar rutina de relajación.';
+      else if (emo < 30) rec = '💜 Atención socioemocional: conversación sobre el dibujo, validar emociones. No evaluar en este momento.';
+      else if (emo >= 75 && fat < 30) rec = '✨ Momento óptimo: introducir conceptos nuevos o proyectos creativos desafiantes.';
+      else rec = '📋 Estado normal: continuar con la planeación habitual. Monitorear en próximas sesiones.';
+      document.getElementById('rec').textContent = rec;
+      drawSimChart([fi, re, pr, va, sa]);
+    }
+
+    function drawSimChart(vals) {
+      if (!simCtx) return;
+      const cv = document.getElementById('simC');
+      const W = cv.width, H = cv.height;
+      simCtx.clearRect(0, 0, W, H);
+      simCtx.fillStyle = '#fafafa'; simCtx.fillRect(0, 0, W, H);
+      const lbls = ['Firmeza', 'Repetición', 'Presión', 'Variedad', 'Saturación'];
+      const cols = ['#6d28d9', '#be185d', '#ea580c', '#7c3aed', '#16a34a'];
+      const bh = 12, gap = 4, padL = 70, padR = 20, padT = 10;
+      const avail = H - padT * 2 - (bh + gap) * vals.length;
+      vals.forEach((v, i) => {
+        const y = padT + i * (bh + gap + (avail / vals.length));
+        const bw = (W - padL - padR) * (v / 100);
+        simCtx.fillStyle = '#f3f4f6'; simCtx.beginPath(); simCtx.roundRect(padL, y, W - padL - padR, bh, 4); simCtx.fill();
+        simCtx.fillStyle = cols[i]; simCtx.beginPath(); simCtx.roundRect(padL, y, Math.max(4, bw), bh, 4); simCtx.fill();
+        simCtx.fillStyle = '#374151'; simCtx.font = 'bold 10px Segoe UI'; simCtx.textAlign = 'right'; simCtx.fillText(lbls[i], padL - 5, y + 9);
+        simCtx.fillStyle = cols[i]; simCtx.textAlign = 'left'; simCtx.fillText(v + '%', padL + bw + 4, y + 9);
+      });
+    }
+
+    // ══ PREGUNTAS ══
+    const QS = {
+      'Exploración': [
+        { q: '¿Qué es la "densidad de trazo" en el dibujo infantil?', o: ['La cantidad de colores usados', 'La firmeza, repetición y presión del trazo', 'El tamaño del papel', 'La velocidad de dibujo'], a: 1, e: 'La densidad de trazo reúne firmeza (continuidad), repetición y presión. Juntos revelan el estado psicomotor del niño (Lowenfeld, 1961).' },
+        { q: 'Un niño que usa muchos colores diferentes muestra:', o: ['Desorganización cognitiva', 'Alta riqueza cromática y apertura emocional', 'Fatiga visual', 'Problemas de atención'], a: 1, e: 'La variedad cromática está correlacionada con la apertura emocional y el bienestar afectivo (Golomb, 2004).' },
+        { q: '¿Cuál es la etapa del dibujo para niños de 4-6 años?', o: ['Esquemática', 'Garabateo desordenado', 'Preesquemática', 'Pseudo-naturalista'], a: 2, e: 'Lowenfeld define la etapa preesquemática (4-7 años) como el período en que el niño crea figuras reconocibles con intención simbólica.' },
+        { q: '¿Qué indica un trazo tembloroso o fragmentado?', o: ['Alta creatividad', 'Posible fatiga motriz o tensión emocional', 'Desarrollo avanzado', 'Interés por el detalle'], a: 1, e: 'La falta de continuidad activa señales de fatiga de la corteza motora o estrés del sistema nervioso simpático (Aucouturier, 2004).' },
+        { q: 'Según el MEN Colombia, ¿qué principio guía el arte en educación inicial?', o: ['Evaluación numérica', 'Copia de modelos adultos', 'El juego como actividad rectora y arte sin juicios punitivos', 'Competencia entre estudiantes'], a: 2, e: 'Los Referentes Técnicos del MEN (2014) establecen el arte como lenguaje expresivo libre donde el proceso es más valioso que el resultado.' },
+      ],
+      'Integración': [
+        { q: '¿Qué correlación existe entre alta repetición de trazos y estado emocional?', o: ['Indica creatividad', 'Puede señalar ansiedad o necesidad de control', 'Refleja habilidad técnica', 'No tiene significado'], a: 1, e: 'La neurociencia vincula la conducta repetitiva con la activación del sistema límbico bajo estrés. La repetición puede ser un mecanismo regulador (Malchiodi, 2011).' },
+        { q: 'Si un niño usa predominantemente colores oscuros, la acción docente más apropiada es:', o: ['Pedirle colores alegres', 'Suspender el dibujo', 'Iniciar escucha activa sin emitir juicios', 'Calificar negativamente'], a: 2, e: 'Colores oscuros son señales de posible malestar, no errores artísticos. La respuesta adecuada es la escucha activa y el diálogo validador (MEN, 2014).' },
+        { q: '¿Qué dimensiones activa el dibujo según el MEN?', o: ['Solo artística', 'Corporal, artística y personal-social', 'Cognitiva y comunicativa únicamente', 'Matemática'], a: 1, e: 'El dibujo integra la dimensión corporal (grafomotricidad), artística (expresión) y personal-social (comunicación emocional), siendo de alta integración neurológica.' },
+        { q: '¿Cuál es la diferencia entre "riqueza cromática" y "saturación"?', o: ['Son lo mismo', 'La riqueza es cantidad de colores; la saturación es su intensidad', 'La saturación mide cantidad', 'La riqueza mide contraste'], a: 1, e: 'Riqueza cromática = variedad de colores. Saturación = intensidad o pureza. Ambas son métricas independientes con correlatos emocionales distintos (Itten).' },
+        { q: 'Viktor Lowenfeld propone que el valor del dibujo infantil reside en:', o: ['La precisión técnica', 'El proceso expresivo y el desarrollo integral', 'La similitud con la realidad', 'La rapidez'], a: 1, e: 'Lowenfeld (1961) fundamenta que el proceso expresivo activa el desarrollo cognitivo, emocional y psicomotor. El producto es secundario al proceso.' },
+      ],
+      'Innovación': [
+        { q: '¿Qué estructura cerebral se activa con alta presión en el trazo?', o: ['Solo el cerebelo', 'El sistema límbico y la amígdala', 'Exclusivamente la corteza prefrontal', 'El hipocampo'], a: 1, e: 'La amígdala modula la respuesta motora bajo estrés. Alta presión sostenida puede indicar activación simpática. Cuando el sistema límbico domina, la corteza prefrontal se inhibe (Damasio, 2010).' },
+        { q: '¿Cómo se diferencia el análisis formativo del punitivo en el dibujo infantil?', o: ['El formativo asigna notas', 'El formativo observa sin juicios; el punitivo califica el resultado estético', 'El punitivo usa tecnología', 'No hay diferencia'], a: 1, e: 'La evaluación formativa (Scriven, 1967; MEN) tiene función de retroalimentación para el aprendizaje, no de sanción. Implica observar sin juicios estéticos.' },
+        { q: 'Un niño preesquemático que dibuja figuras "tadpole" (cabeza con extremidades directas) muestra:', o: ['Retraso en el desarrollo', 'Una representación simbólica evolutivamente apropiada y universal', 'Falta de observación', 'Error a corregir'], a: 1, e: 'Las figuras tadpole son universales en la etapa preesquemática (Cox, 1993; Golomb, 2004). Representan el esquema cognitivo del niño, no una limitación.' },
+        { q: '¿Qué metodología podría medir la densidad de trazo digital?', o: ['Solo análisis visual', 'Análisis de velocidad, varianza de presión y curvatura del trazo', 'Conteo manual de líneas', 'Únicamente colorimetría RGB'], a: 1, e: 'Los sistemas de análisis de trazo miden: velocidad angular, varianza de presión, longitud, índice de curvatura y tiempo entre trazos. Complementan la observación cualitativa.' },
+        { q: 'Integrar TIC en el análisis del dibujo, según el MEN, debe garantizar:', o: ['Evaluación cuantitativa', 'Entorno sandbox seguro, sin punición, con agencia del niño', 'Reemplazo del docente', 'Reducir el tiempo de dibujo'], a: 1, e: 'El MEN (Orientaciones TIC, 2017) establece que la tecnología debe ser herramienta de exploración con agencia del niño, en entornos seguros sin ansiedad evaluativa.' },
+      ],
+    };
+
+    let qList = [], qIdx = 0, qPts = 0, qCorr = 0, qLvl = '', qPtsVal = 0;
+    function startQ(lvl) {
+      qLvl = lvl; qPtsVal = lvl === 'Exploración' ? 10 : lvl === 'Integración' ? 20 : 30;
+      qList = [...QS[lvl]].sort(() => Math.random() - .5);
+      qIdx = 0; qPts = 0; qCorr = 0;
+      document.getElementById('qIntro').style.display = 'none';
+      document.getElementById('qRes').style.display = 'none';
+      document.getElementById('qActive').style.display = 'block';
+      const lc = { 'Exploración': 'background:#dcfce7;color:#166534', 'Integración': 'background:#fce7f3;color:#9d174d', 'Innovación': 'background:#ffedd5;color:#c2410c' };
+      const lb = document.getElementById('qLvl'); lb.style.cssText = lc[lvl]; lb.textContent = lvl;
+      document.getElementById('qSc').textContent = '0';
+      renderQ();
+    }
+
+    function renderQ() {
+      const q = qList[qIdx];
+      document.getElementById('qCnt').textContent = `Pregunta ${qIdx + 1} / ${qList.length}`;
+      document.getElementById('qPb').style.width = (qIdx / qList.length * 100) + '%';
+      document.getElementById('qTxt').textContent = q.q;
+      document.getElementById('qFb').style.display = 'none';
+      document.getElementById('qNxt').style.display = 'none';
+      const cont = document.getElementById('qOpts'); cont.innerHTML = '';
+      q.o.forEach((o, i) => {
+        const b = document.createElement('button');
+        b.className = 'opt'; b.textContent = ['A', 'B', 'C', 'D'][i] + '. ' + o;
+        b.onclick = () => pickQ(i, q.a, q.e);
+        cont.appendChild(b);
+      });
+    }
+
+    function pickQ(chosen, ans, exp) {
+      document.querySelectorAll('.opt').forEach((b, i) => {
+        b.classList.add('dim');
+        if (i === ans) b.classList.add('ok');
+        else if (i === chosen && chosen !== ans) b.classList.add('no');
+      });
+      const ok = chosen === ans;
+      if (ok) { qCorr++; qPts += qPtsVal; document.getElementById('qSc').textContent = qPts; }
+      const fb = document.getElementById('qFb'); fb.style.display = 'block';
+      fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><strong>${ok ? '✅ ¡Correcto! +' + qPtsVal + ' pts' : '❌ Incorrecto. Respuesta: ' + ['A', 'B', 'C', 'D'][ans]}</strong><br><br>${exp}</div>`;
+      document.getElementById('qNxt').style.display = 'inline-block';
+    }
+
+    function nextQ() {
+      qIdx++;
+      if (qIdx >= qList.length) { endQ(); return; }
+      renderQ();
+    }
+
+    function endQ() {
+      document.getElementById('qActive').style.display = 'none';
+      document.getElementById('qRes').style.display = 'block';
+      const pct = Math.round(qCorr / qList.length * 100);
+      let emoji, title, desc;
+      if (pct === 100) { emoji = '🏆'; title = '¡Perfecto!'; desc = 'Dominas el análisis del dibujo infantil desde la neuroeducación.'; }
+      else if (pct >= 80) { emoji = '🌟'; title = '¡Excelente!'; desc = 'Sólido conocimiento sobre las métricas del dibujo infantil.'; }
+      else if (pct >= 60) { emoji = '👍'; title = '¡Buen trabajo!'; desc = 'Vas bien. Repasa los temas donde fallaste.'; }
+      else { emoji = '💪'; title = '¡Sigue intentando!'; desc = 'Revisa la infografía y el simulador antes de volver.'; }
+      document.getElementById('rEmoji').textContent = emoji;
+      document.getElementById('rTitle').textContent = title;
+      document.getElementById('rDesc').textContent = desc;
+      document.getElementById('rPts').textContent = '+' + qPts;
+      document.getElementById('rCorr').textContent = qCorr + '/' + qList.length;
+      document.getElementById('rLvl').textContent = qLvl;
+      addPts(qPts, 'Cuestionario ' + qLvl);
+      unlockBdg(qLvl === 'Exploración' ? 'explorador' : qLvl === 'Integración' ? 'integrador' : 'innovador');
+      if (bdg['explorador'] && bdg['integrador'] && bdg['innovador']) {
+        unlockBdg('investigador');
+        window.parent.postMessage({type:'ova_event',ovaId:2,action:'completed',score:Math.min(100,Math.round(totalPts/5)),points:totalPts},'*');
+      }
+      if (pct === 100) confetti();
+      window.parent.postMessage({type:'ova_event',ovaId:2,action:'quiz_completed',quizLevel:qLvl,score:pct,points:totalPts},'*');
+    }
+
+    function showIntro() {
+      document.getElementById('qIntro').style.display = 'block';
+      document.getElementById('qActive').style.display = 'none';
+      document.getElementById('qRes').style.display = 'none';
+    }
+
+    // ══ LOGROS ══
+    let totalPts = 0;
+    const bdg = {};
+    const badgeDef = [
+      { id: 'primer-trazo', icon: '🖊️', name: 'Primer Trazo', desc: 'Exploró el simulador', bg: '#f3e8ff', bd: '#c4b5fd' },
+      { id: 'explorador', icon: '🌱', name: 'Explorador', desc: 'Completó nivel Exploración', bg: '#f0fdf4', bd: '#86efac' },
+      { id: 'integrador', icon: '🔬', name: 'Integrador', desc: 'Completó nivel Integración', bg: '#fdf2f8', bd: '#f9a8d4' },
+      { id: 'innovador', icon: '🚀', name: 'Innovador', desc: 'Completó nivel Innovación', bg: '#fff7ed', bd: '#fed7aa' },
+      { id: 'investigador', icon: '🏆', name: 'Pequeño Investigador', desc: 'Completó los 3 niveles', bg: '#fffbeb', bd: '#fde68a' },
+      { id: 'neuroeducador', icon: '🧠', name: 'Neuroeducador', desc: 'Obtuvo 200+ puntos', bg: '#ecfdf5', bd: '#6ee7b7' },
+      { id: 'maestro', icon: '🎓', name: 'Maestro del Dibujo', desc: 'Obtuvo 500+ puntos', bg: '#faf5ff', bd: '#a78bfa' },
+    ];
+
+    function addPts(n, label) {
+      totalPts += n;
+      document.getElementById('gpts').textContent = totalPts;
+      document.getElementById('tPts').textContent = totalPts;
+      addHist('⭐ +' + n + ' pts — ' + label, '#ea580c');
+      updateRank();
+      if (totalPts >= 200) unlockBdg('neuroeducador');
+      if (totalPts >= 500) unlockBdg('maestro');
+    }
+
+    function unlockBdg(id) {
+      if (bdg[id]) return;
+      bdg[id] = true;
+      const b = badgeDef.find(x => x.id === id);
+      if (b) addHist('🏅 Insignia: ' + b.name, '#6d28d9');
+      refreshAwards();
+    }
+
+    function refreshAwards() {
+      document.getElementById('tPts').textContent = totalPts;
+      updateRank();
+      const g = document.getElementById('bdgGrid'); g.innerHTML = '';
+      badgeDef.forEach(b => {
+        const ul = bdg[b.id];
+        const d = document.createElement('div');
+        d.className = 'bdg' + (ul ? '' : ' locked');
+        d.style.cssText = `background:${b.bg};border-color:${b.bd}`;
+        d.innerHTML = `<div style="font-size:32px;margin-bottom:8px">${b.icon}</div><div style="font-weight:800;font-size:13px;color:#374151;margin-bottom:4px">${b.name}</div><div style="font-size:11px;color:#6b7280">${b.desc}</div><div style="margin-top:8px;font-size:11px;font-weight:800;color:${ul ? '#16a34a' : '#9ca3af'}">${ul ? '✅ Desbloqueada' : '🔒 Bloqueada'}</div>`;
+        g.appendChild(d);
+      });
+    }
+
+    function updateRank() {
+      let r = '🌱 Semilla Investigadora';
+      if (totalPts >= 500) r = '🎓 Maestro del Dibujo';
+      else if (totalPts >= 300) r = '🚀 Innovador Educativo';
+      else if (totalPts >= 150) r = '🔬 Investigador Avanzado';
+      else if (totalPts >= 50) r = '🌿 Explorador Activo';
+      document.getElementById('rankLbl').textContent = r;
+    }
+
+    function addHist(msg, col) {
+      const h = document.getElementById('hist');
+      if (h.children[0] && h.children[0].textContent.includes('Sin')) h.innerHTML = '';
+      const d = document.createElement('div');
+      const t = new Date();
+      d.style.cssText = `background:#f9fafb;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:600;color:${col};border-left:3px solid ${col}`;
+      d.textContent = `${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')} — ${msg}`;
+      h.insertBefore(d, h.firstChild);
+    }
+
+    // ══ CONFETTI ══
+    function confetti() {
+      const cols = ['#6d28d9', '#be185d', '#ea580c', '#22c55e', '#3b82f6', '#eab308'];
+      for (let i = 0; i < 36; i++) {
+        const c = document.createElement('div'); c.className = 'confetti-p';
+        c.style.cssText = `left:${Math.random() * 100}vw;top:-10px;background:${cols[i % 6]};animation-delay:${Math.random()}s;width:${6 + Math.random() * 8}px;height:${6 + Math.random() * 8}px`;
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 2800);
+      }
+    }
+
+    refreshAwards();
+  </script>
+</body>
+
+</html>

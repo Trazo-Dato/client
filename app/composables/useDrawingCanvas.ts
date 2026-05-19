@@ -11,12 +11,25 @@ export function useDrawingCanvas() {
   let drawing = false
   let currentStroke: any = null
   let lx = 0, ly = 0, lt = 0
+  let scrollHandler: (() => void) | null = null
+  let visibilityHandler: (() => void) | null = null
 
   function initCanvas(canvas: HTMLCanvasElement) {
     canvasRef.value = canvas
     ctx = canvas.getContext('2d')!
     ctx.fillStyle = '#ffffff'
     ctx.fillRect(0, 0, canvas.width, canvas.height)
+
+    // Restore canvas after scroll (some mobile browsers discard canvas on scroll)
+    scrollHandler = () => { if (strokes.value.length > 0) redraw() }
+    visibilityHandler = () => { if (document.visibilityState === 'visible' && strokes.value.length > 0) redraw() }
+    window.addEventListener('scroll', scrollHandler, { passive: true })
+    document.addEventListener('visibilitychange', visibilityHandler)
+  }
+
+  function destroyCanvas() {
+    if (scrollHandler) window.removeEventListener('scroll', scrollHandler)
+    if (visibilityHandler) document.removeEventListener('visibilitychange', visibilityHandler)
   }
 
   function getPoint(e: MouseEvent | TouchEvent): { x: number; y: number } {
@@ -145,6 +158,6 @@ export function useDrawingCanvas() {
 
   return {
     canvasRef, strokes, colsUsed, currentColor, brushSize, texture, tool,
-    initCanvas, onDown, onMove, onUp, undoLast, clearCanvas, getCanvasBase64
+    initCanvas, destroyCanvas, onDown, onMove, onUp, undoLast, clearCanvas, getCanvasBase64
   }
 }

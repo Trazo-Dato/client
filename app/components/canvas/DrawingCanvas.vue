@@ -6,11 +6,11 @@ const emit = defineEmits<{
 }>()
 
 const { canvasRef, strokes, colsUsed, currentColor, brushSize, texture, tool,
-  initCanvas, onDown, onMove, onUp, undoLast, clearCanvas, getCanvasBase64 } = useDrawingCanvas()
+  initCanvas, destroyCanvas, onDown, onMove, onUp, undoLast, clearCanvas, getCanvasBase64 } = useDrawingCanvas()
 const { calcMetrics } = useMetrics()
 
-const CANVAS_W = 700
-const CANVAS_H = 480
+const CANVAS_W = 1200
+const CANVAS_H = 680
 
 const liveMetrics = computed<DrawingMetrics>(() =>
   calcMetrics(strokes.value, CANVAS_W, CANVAS_H, colsUsed.value)
@@ -22,6 +22,10 @@ onMounted(() => {
     canvasRef.value.height = CANVAS_H
     initCanvas(canvasRef.value)
   }
+})
+
+onUnmounted(() => {
+  destroyCanvas()
 })
 
 function finishSession() {
@@ -37,7 +41,7 @@ function finishSession() {
 </script>
 
 <template>
-  <div class="flex flex-col gap-4">
+  <div class="flex flex-col gap-3">
     <!-- Barra de herramientas -->
     <div class="flex flex-wrap items-center gap-3 p-3 bg-white rounded-xl shadow-sm border border-purple-100">
       <!-- Colores -->
@@ -81,32 +85,31 @@ function finishSession() {
       </div>
     </div>
 
-    <!-- Canvas + panel métricas -->
-    <div class="flex gap-4">
-      <div class="flex-1 relative bg-white rounded-2xl shadow-lg overflow-hidden border-2 border-purple-100">
-        <canvas
-          ref="canvasRef"
-          class="block w-full"
-          style="touch-action: none; cursor: crosshair;"
-          @mousedown="onDown"
-          @mousemove="onMove"
-          @mouseup="onUp"
-          @mouseleave="onUp"
-          @touchstart.prevent="onDown"
-          @touchmove.prevent="onMove"
-          @touchend="onUp"
-        />
-      </div>
-      <!-- Panel métricas tiempo real -->
-      <CanvasMetricsPanel :metrics="liveMetrics" :strokes-count="strokes.length" :colors-count="colsUsed.size" />
+    <!-- Canvas principal (ancho completo) -->
+    <div class="relative bg-white rounded-2xl shadow-lg overflow-hidden border-2 border-purple-100">
+      <canvas
+        ref="canvasRef"
+        class="block w-full"
+        style="touch-action: none; cursor: crosshair; display: block;"
+        @mousedown="onDown"
+        @mousemove="onMove"
+        @mouseup="onUp"
+        @mouseleave="onUp"
+        @touchstart.prevent="onDown"
+        @touchmove.prevent="onMove"
+        @touchend="onUp"
+      />
     </div>
+
+    <!-- Panel métricas tiempo real (horizontal, debajo del canvas) -->
+    <CanvasMetricsPanel :metrics="liveMetrics" :strokes-count="strokes.length" :colors-count="colsUsed.size" />
 
     <!-- Botón finalizar -->
     <button
       @click="finishSession"
       :disabled="strokes.length === 0"
       class="w-full py-4 rounded-2xl font-black text-lg text-white transition-all disabled:opacity-40"
-      style="background: linear-gradient(135deg, #7c3aed, #db2777)">
+      style="background: linear-gradient(135deg, #7c3aed, #db2877)">
       ✅ Finalizar Sesión y Analizar con IA
     </button>
   </div>

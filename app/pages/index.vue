@@ -1,12 +1,19 @@
 <script setup lang="ts">
 useHead({ title: 'Trazo & Dato IA — Agente Pedagógico Grafomotor' })
+
+const auth = useAuthStore()
+
+onMounted(() => {
+  auth.initFromStorage()
+  if (auth.isAuthenticated) navigateTo('/docente')
+})
 </script>
 
 <template>
   <div class="min-h-screen pb-16" style="background: linear-gradient(160deg,#fdf4ff 0%,#fff9f0 100%)">
     <!-- Hero -->
     <div class="max-w-4xl mx-auto px-4 pt-16 pb-10 text-center">
-      <div class="text-8xl mb-4" style="animation: bounce 2s infinite">✏️</div>
+      <div class="text-8xl mb-4 animate-bounce">✏️</div>
       <h1 class="text-5xl font-black mb-3" style="background:linear-gradient(135deg,#7c3aed,#db2877);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">
         Trazo & Dato IA
       </h1>
@@ -70,6 +77,5 @@ useHead({ title: 'Trazo & Dato IA — Agente Pedagógico Grafomotor' })
       </p>
     </div>
 
-    <SharedEthicsBar />
   </div>
 </template>

@@ -5,10 +5,14 @@ export default defineEventHandler(async (event) => {
   await connectDB()
   const teacherId = event.context.userId
   const body = await readBody(event)
-  // Verificar que el estudiante pertenece al docente autenticado
-  const student = await StudentModel.findOne({ _id: body.studentId, teacherId }).lean()
+  const { studentId, prompt, canvasBase64, canvasData, metrics, aiReport, duration, strokes, colorsUsed } = body
+  const student = await StudentModel.findOne({ _id: studentId, teacherId }).lean()
   if (!student) throw createError({ statusCode: 403, message: 'Estudiante no pertenece a este docente' })
-  // body esperado: { studentId, prompt, canvasData?, metrics, aiReport?, duration, strokes, colorsUsed }
-  const session = await SessionModel.create({ ...body, teacherId })
+  const session = await SessionModel.create({
+    studentId, teacherId, prompt,
+    canvasData: canvasData ?? canvasBase64,
+    metrics, aiReport,
+    duration: duration ?? 0, strokes, colorsUsed
+  })
   return session
 })

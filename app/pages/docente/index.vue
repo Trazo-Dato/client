@@ -8,14 +8,48 @@ const gradeData = ref<any[]>([])
 const insights = ref<any>(null)
 const insightsLoading = ref(false)
 const insightsError = ref('')
+const ovaProgress = ref<any[]>([])
+
+const seedLoading = ref(false)
+const seedMessage = ref('')
+
+const ovaInfo = [
+  { id: 1, title: 'El Dibujo como Tecnología', emoji: '🎨', color: '#7c3aed' },
+  { id: 2, title: 'Laboratorio del Dibujo Infantil', emoji: '🧪', color: '#db2877' },
+  { id: 3, title: 'OVA Grafomotricidad Completa', emoji: '🖊️', color: '#1b6ca8' },
+]
+
+async function loadDemoData() {
+  seedLoading.value = true
+  seedMessage.value = ''
+  try {
+    await $fetch('/api/seed', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${auth.token}` }
+    })
+    seedMessage.value = '✅ Datos demo cargados'
+    await studentsStore.fetchAll(auth.token)
+    gradeData.value = await $fetch<any[]>('/api/grades', {
+      headers: { authorization: `Bearer ${auth.token}` }
+    })
+  } catch (e: any) {
+    seedMessage.value = '❌ Error al cargar demo'
+  } finally {
+    seedLoading.value = false
+    setTimeout(() => { seedMessage.value = '' }, 4000)
+  }
+}
 
 onMounted(async () => {
   await studentsStore.fetchAll(auth.token)
   try {
-    gradeData.value = await $fetch<any[]>('/api/grades', {
-      headers: { authorization: `Bearer ${auth.token}` }
-    })
-  } catch { /* continuar sin datos de grado */ }
+    const [grades, ovas] = await Promise.all([
+      $fetch<any[]>('/api/grades', { headers: { authorization: `Bearer ${auth.token}` } }),
+      $fetch<{ progress: any[] }>('/api/ovas/progress', { headers: { authorization: `Bearer ${auth.token}` } })
+    ])
+    gradeData.value = grades
+    ovaProgress.value = ovas.progress
+  } catch { /* continuar sin datos */ }
 })
 
 async function generateInsights() {
@@ -49,10 +83,18 @@ async function generateInsights() {
         <p class="text-sm text-gray-400">{{ auth.user?.name }} · George's Noble School</p>
       </div>
       <div class="flex gap-2">
+        <NuxtLink to="/docente/evaluar"
+          class="px-4 py-2 rounded-xl text-sm font-bold bg-purple-600 text-white hover:bg-purple-700 transition flex items-center gap-2 shadow-sm">
+          ✏️🤖 Valorar Trazo
+        </NuxtLink>
         <NuxtLink to="/docente/estudiantes"
           class="px-4 py-2 rounded-xl text-sm font-bold border-2 border-purple-200 text-purple-700 hover:bg-purple-50 transition">
           👥 Estudiantes
         </NuxtLink>
+        <button @click="loadDemoData" :disabled="seedLoading"
+          class="px-3 py-2 rounded-xl text-xs font-bold border-2 border-dashed border-gray-300 text-gray-400 hover:border-purple-300 hover:text-purple-500 transition disabled:opacity-50">
+          {{ seedLoading ? '⏳...' : '🌱 Demo' }}
+        </button>
         <button @click="auth.logout()"
           class="px-4 py-2 rounded-xl text-sm font-bold border-2 border-gray-200 text-gray-500 hover:bg-gray-50 transition">
           Salir
@@ -61,6 +103,11 @@ async function generateInsights() {
     </div>
 
     <div class="container mx-auto px-4 py-6 max-w-6xl">
+      <div v-if="seedMessage" class="mb-4 text-center text-sm font-bold"
+        :class="seedMessage.startsWith('✅') ? 'text-green-600' : 'text-red-500'">
+        {{ seedMessage }}
+      </div>
+
       <!-- Grados -->
       <div v-if="gradeData.length" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
         <DashboardGradePanel v-for="g in gradeData" :key="g.grade" :grade-data="g" />
@@ -68,6 +115,49 @@ async function generateInsights() {
       <div v-else-if="!studentsStore.loading" class="bg-white rounded-2xl p-6 text-center text-gray-400 mb-6">
         <p class="text-4xl mb-2">📊</p>
         <p>Aún no hay datos. Registra estudiantes y realiza sesiones de dibujo.</p>
+      </div>
+
+      <!-- OVAs Panel -->
+      <div class="bg-white rounded-2xl shadow-sm p-5 mb-6">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="font-black text-gray-800">📚 Progreso en OVAs</h2>
+            <p class="text-xs text-gray-400">Objetos Virtuales de Aprendizaje completados por el docente</p>
+          </div>
+          <NuxtLink to="/contenidos/ovas"
+            class="text-xs font-bold hover:underline" style="color:#7c3aed">Ver OVAs →</NuxtLink>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div v-for="ova in ovaInfo" :key="ova.id"
+            class="rounded-xl p-4 border-2 transition-all"
+            :style="{ borderColor: ova.color + '40', background: ova.color + '08' }">
+            <div class="flex items-start justify-between mb-2">
+              <span class="text-2xl">{{ ova.emoji }}</span>
+              <span class="text-xs font-black px-2 py-0.5 rounded-full"
+                :style="ovaProgress.find(p => p.ovaId === ova.id)?.completedAt
+                  ? { background: '#dcfce7', color: '#15803d' }
+                  : ovaProgress.find(p => p.ovaId === ova.id)?.startedAt
+                    ? { background: '#fef9c3', color: '#a16207' }
+                    : { background: '#f3f4f6', color: '#6b7280' }">
+                {{ ovaProgress.find(p => p.ovaId === ova.id)?.completedAt
+                  ? '✅ Completado'
+                  : ovaProgress.find(p => p.ovaId === ova.id)?.startedAt
+                    ? '⏳ En progreso'
+                    : 'No iniciado' }}
+              </span>
+            </div>
+            <p class="text-sm font-black mb-1" :style="{ color: ova.color }">{{ ova.title }}</p>
+            <div v-if="ovaProgress.find(p => p.ovaId === ova.id)?.completedAt"
+              class="text-xs text-gray-400">
+              Completado el {{ new Date(ovaProgress.find(p => p.ovaId === ova.id)!.completedAt).toLocaleDateString('es-CO') }}
+            </div>
+            <NuxtLink :to="`/contenidos/ovas/${ova.id}`"
+              class="mt-2 inline-block text-xs font-bold hover:underline"
+              :style="{ color: ova.color }">
+              {{ ovaProgress.find(p => p.ovaId === ova.id)?.completedAt ? 'Revisar →' : 'Ir al OVA →' }}
+            </NuxtLink>
+          </div>
+        </div>
       </div>
 
       <!-- Panel IA Dante -->

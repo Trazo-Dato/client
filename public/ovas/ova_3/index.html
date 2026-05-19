@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trazo & Dato | OVA Grafomotricidad</title>
+
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:#f0f4f8;margin:0}
+#drawCanvas{cursor:crosshair;touch-action:none;display:block;width:100%}
+#guideCanvas{position:absolute;top:0;left:0;pointer-events:none;width:100%}
+.sec{display:none}.sec.on{display:block}
+.ntab{transition:all .2s;color:#bfdbfe;padding:6px 14px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:none;background:transparent}
+.ntab:hover{color:white;background:rgba(255,255,255,.12)}
+.ntab.on{background:#e8a838;color:#0f2d5a;font-weight:700}
+.card{background:white;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.07),0 4px 14px rgba(0,0,0,.05)}
+.btn-p{background:#1b6ca8;color:white;border:none;border-radius:9px;padding:9px 20px;font-weight:600;cursor:pointer;transition:background .2s;font-size:13px}
+.btn-p:hover{background:#0f4c75}
+.btn-s{background:white;color:#1b6ca8;border:1.5px solid #1b6ca8;border-radius:9px;padding:9px 20px;font-weight:600;cursor:pointer;font-size:13px;transition:all .2s}
+.btn-s:hover{background:#eff6ff}
+.cswatch{width:28px;height:28px;border-radius:50%;cursor:pointer;border:3px solid transparent;flex-shrink:0;transition:transform .15s,border-color .15s}
+.cswatch:hover{transform:scale(1.2)}
+.cswatch.on{border-color:#0f2d5a;transform:scale(1.2)}
+.tbtn{padding:7px 12px;border-radius:8px;cursor:pointer;border:1.5px solid #e2e8f0;background:white;font-size:12px;transition:all .2s}
+.tbtn.on,.tbtn:hover{background:#dbeafe;border-color:#1b6ca8}
+.pcrd{cursor:pointer;border:2px solid #e2e8f0;border-radius:10px;padding:6px;text-align:center;transition:all .2s;background:white}
+.pcrd:hover{border-color:#1b6ca8}
+.pcrd.on{border-color:#e8a838;background:#fffbeb}
+.fin{animation:fi .4s ease}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.rrow:nth-child(even){background:#f8fafc}
+@media print{.np{display:none!important}body{background:white}.card{box-shadow:none;border:1px solid #e2e8f0}}
+
+/* Reset and fonts */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Nunito', sans-serif; background: #f0f4f8; min-height: 100vh; }
+
+/* Core utilities */
+.hidden { display: none !important; }
+.text-center { text-align: center; }
+.text-right { text-align: right; }
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.flex-wrap { flex-wrap: wrap; }
+.items-center { align-items: center; }
+.items-start { align-items: flex-start; }
+.justify-between { justify-content: space-between; }
+.justify-end { justify-content: flex-end; }
+.justify-center { justify-content: center; }
+.gap-1 { gap: 4px; }
+.gap-1\.5 { gap: 6px; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.gap-4 { gap: 16px; }
+.gap-5 { gap: 20px; }
+.flex-1 { flex: 1; }
+.flex-shrink-0 { flex-shrink: 0; }
+.w-full { width: 100%; }
+
+/* Grid system */
+.grid { display: grid; }
+.grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+.grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+@media (min-width: 768px) {
+  .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1024px) {
+  .lg\:flex-row { flex-direction: row; }
+  .lg\:w-64 { width: 16rem; }
+  .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lg\:col-span-2 { grid-column: span 2 / span 2; }
+}
+
+/* Typography */
+.font-bold { font-weight: 700; }
+.font-semibold { font-weight: 600; }
+.font-medium { font-weight: 500; }
+.text-xs { font-size: 0.75rem; }
+.text-sm { font-size: 0.875rem; }
+.text-base { font-size: 1rem; }
+.text-lg { font-size: 1.125rem; }
+.text-xl { font-size: 1.25rem; }
+.text-2xl { font-size: 1.5rem; }
+.text-3xl { font-size: 1.875rem; }
+.text-4xl { font-size: 2.25rem; }
+.text-6xl { font-size: 3.75rem; }
+
+/* Existing classes converted */
+#drawCanvas{cursor:crosshair;touch-action:none;display:block;width:100%; border-radius: 12px; background: white;}
+#guideCanvas{position:absolute;top:0;left:0;pointer-events:none;width:100%; border-radius: 12px;}
+.sec{display:none}.sec.on{display:block}
+
+/* Header & Nav */
+.sticky { position: sticky; }
+.top-0 { top: 0; }
+.z-50 { z-index: 50; }
+.shadow-xl { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); }
+.max-w-7xl { max-width: 80rem; margin-left: auto; margin-right: auto; }
+.max-w-3xl { max-width: 48rem; margin-left: auto; margin-right: auto; }
+.max-w-2xl { max-width: 42rem; margin-left: auto; margin-right: auto; }
+.mx-auto { margin-left: auto; margin-right: auto; }
+.px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+.py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+.py-5 { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+.py-16 { padding-top: 4rem; padding-bottom: 4rem; }
+
+.ntab{transition:all .2s;color:#bfdbfe;padding:6px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none;background:transparent; font-family: 'Nunito', sans-serif;}
+.ntab:hover{color:white;background:rgba(255,255,255,.12)}
+.ntab.on{background:#e8a838;color:#0f2d5a;font-weight:800}
+
+/* Cards & Buttons */
+.card{background:white;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,.07),0 4px 14px rgba(0,0,0,.05)}
+.btn-p{background:#1b6ca8;color:white;border:none;border-radius:9px;padding:9px 20px;font-weight:700;cursor:pointer;transition:background .2s;font-size:14px; font-family: 'Nunito', sans-serif;}
+.btn-p:hover{background:#0f4c75}
+.btn-s{background:white;color:#1b6ca8;border:1.5px solid #1b6ca8;border-radius:9px;padding:9px 20px;font-weight:700;cursor:pointer;font-size:14px;transition:all .2s; font-family: 'Nunito', sans-serif;}
+.btn-s:hover{background:#eff6ff}
+.cswatch{width:28px;height:28px;border-radius:50%;cursor:pointer;border:3px solid transparent;flex-shrink:0;transition:transform .15s,border-color .15s}
+.cswatch:hover{transform:scale(1.2)}
+.cswatch.on{border-color:#0f2d5a;transform:scale(1.2)}
+.tbtn{padding:7px 12px;border-radius:8px;cursor:pointer;border:1.5px solid #e2e8f0;background:white;font-size:13px;transition:all .2s; font-family: 'Nunito', sans-serif;}
+.tbtn.on,.tbtn:hover{background:#dbeafe;border-color:#1b6ca8; font-weight:700;}
+.pcrd{cursor:pointer;border:2px solid #e2e8f0;border-radius:10px;padding:8px 6px;text-align:center;transition:all .2s;background:white}
+.pcrd:hover{border-color:#1b6ca8}
+.pcrd.on{border-color:#e8a838;background:#fffbeb}
+
+/* Colors text */
+.text-white { color: white; }
+.text-gray-300 { color: #d1d5db; }
+.text-gray-400 { color: #9ca3af; }
+.text-gray-500 { color: #6b7280; }
+.text-gray-600 { color: #4b5563; }
+.text-gray-700 { color: #374151; }
+.text-gray-800 { color: #1f2937; }
+.text-blue-200 { color: #bfdbfe; }
+.text-blue-300 { color: #93c5fd; }
+.text-blue-500 { color: #3b82f6; }
+.text-blue-600 { color: #2563eb; }
+.text-blue-700 { color: #1d4ed8; }
+.text-blue-800 { color: #1e40af; }
+.text-green-600 { color: #16a34a; }
+.text-green-700 { color: #15803d; }
+.text-green-800 { color: #166534; }
+.text-amber-600 { color: #d97706; }
+.text-amber-700 { color: #b45309; }
+.text-amber-800 { color: #92400e; }
+.text-yellow-700 { color: #a16207; }
+.text-purple-600 { color: #9333ea; }
+.text-purple-700 { color: #7e22ce; }
+
+/* Backgrounds */
+.bg-blue-50 { background-color: #eff6ff; }
+.bg-green-50 { background-color: #f0fdf4; }
+.bg-amber-50 { background-color: #fffbeb; }
+.bg-yellow-50 { background-color: #fefce8; }
+.bg-purple-50 { background-color: #faf5ff; }
+
+/* Spacing Utils */
+.mb-1 { margin-bottom: 0.25rem; }
+.mb-2 { margin-bottom: 0.5rem; }
+.mb-3 { margin-bottom: 0.75rem; }
+.mb-4 { margin-bottom: 1rem; }
+.mb-5 { margin-bottom: 1.25rem; }
+.mb-6 { margin-bottom: 1.5rem; }
+.mb-7 { margin-bottom: 1.75rem; }
+.mt-0\.5 { margin-top: 0.125rem; }
+.mt-1 { margin-top: 0.25rem; }
+.mt-2 { margin-top: 0.5rem; }
+.mt-3 { margin-top: 0.75rem; }
+.p-2 { padding: 0.5rem; }
+.p-3 { padding: 0.75rem; }
+.p-4 { padding: 1rem; }
+.p-5 { padding: 1.25rem; }
+.p-6 { padding: 1.5rem; }
+.p-8 { padding: 2rem; }
+.px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+.py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+.px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+.py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+.px-8 { padding-left: 2rem; padding-right: 2rem; }
+.pb-4 { padding-bottom: 1rem; }
+
+/* Borders & Rounded */
+.rounded { border-radius: 0.25rem; }
+.rounded-lg { border-radius: 0.5rem; }
+.rounded-xl { border-radius: 0.75rem; }
+.rounded-full { border-radius: 9999px; }
+.border { border-width: 1px; border-style: solid; }
+.border-gray-200 { border-color: #e5e7eb; }
+.border-blue-200 { border-color: #bfdbfe; }
+.border-amber-200 { border-color: #fde68a; }
+.border-green-200 { border-color: #bbf7d0; }
+
+/* Form Elements */
+input[type="text"], input[type="number"], select, textarea {
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  width: 100%;
+  font-family: 'Nunito', sans-serif;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+input[type="text"]:focus, input[type="number"]:focus, select:focus, textarea:focus {
+  border-color: #93c5fd;
+  box-shadow: 0 0 0 3px rgba(147, 197, 253, 0.5);
+}
+
+input[type=range] {
+  -webkit-appearance: none;
+  height: 6px;
+  background: #e5e7eb;
+  border-radius: 999px;
+  outline: none;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #1b6ca8;
+  cursor: pointer;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+
+/* Animations */
+.fin{animation:fi .4s ease}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.rrow:nth-child(even){background:#f8fafc}
+@media print{.np{display:none!important}body{background:white}.card{box-shadow:none;border:1px solid #e2e8f0}}
+
+/* Table styling */
+.w-36 { width: 9rem; }
+.w-40 { width: 10rem; }
+.rounded-tl-lg { border-top-left-radius: 0.5rem; }
+.rounded-tr-lg { border-top-right-radius: 0.5rem; }
+.overflow-x-auto { overflow-x: auto; }
+.tracking-wide { letter-spacing: 0.025em; }
+.uppercase { text-transform: uppercase; }
+.leading-relaxed { line-height: 1.625; }
+.leading-tight { line-height: 1.25; }
+
+/* Custom helpers */
+.w-3 { width: 0.75rem; }
+.h-3 { height: 0.75rem; }
+.w-14 { width: 3.5rem; }
+.h-7 { height: 1.75rem; }
+
+@media (max-width: 639px) {
+  .sm\:block { display: none !important; }
+}
+@media (min-width: 640px) {
+  .sm\:block { display: block !important; }
+}
+
+
+/* Missing classes added */
+.bg-amber-500 { background-color: #f59e0b; }
+.bg-blue-500 { background-color: #3b82f6; }
+.bg-green-500 { background-color: #22c55e; }
+.cursor-pointer { cursor: pointer; }
+.resize-none { resize: none; }
+.text-left { text-align: left; }
+.space-y-2 > :not([hidden]) ~ :not([hidden]) { --tw-space-y-reverse: 0; margin-top: calc(0.5rem * calc(1 - var(--tw-space-y-reverse))); margin-bottom: calc(0.5rem * var(--tw-space-y-reverse)); }
+
+/* Note: focus classes were handled via raw CSS selectors for input:focus earlier, but we can add explicit utility classes if needed */
+.focus\:outline-none:focus { outline: 2px solid transparent; outline-offset: 2px; }
+.focus\:ring-2:focus { box-shadow: 0 0 0 2px rgba(147, 197, 253, 0.5); }
+.focus\:ring-blue-200:focus { box-shadow: 0 0 0 2px rgba(191, 219, 254, 0.5); }
+.focus\:ring-blue-300:focus { box-shadow: 0 0 0 2px rgba(147, 197, 253, 0.5); }
+
+</style>
+  <link rel="stylesheet" href="nunito.css">
+</head>
+<body>
+
+<!-- HEADER -->
+<header style="background:linear-gradient(135deg,#0c2340 0%,#1b6ca8 100%)" class="sticky top-0 z-50 shadow-xl">
+  <div class="max-w-7xl mx-auto px-3 py-3 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2 flex-shrink-0">
+      <div style="background:#e8a838;border-radius:9px;padding:7px;font-size:20px;line-height:1">✏️</div>
+      <div>
+        <div class="text-white font-bold text-base leading-tight">Trazo <span style="color:#e8a838">&</span> Dato</div>
+        <div class="text-blue-300 text-xs hidden sm:block">OVA · Análisis Grafomotor · Primera Infancia</div>
+      </div>
+    </div>
+    <nav class="flex gap-1 flex-wrap justify-end">
+      <button onclick="nav('conceptos')" id="nt-conceptos" class="ntab on">📚 Conceptos</button>
+      <button onclick="nav('actividad')" id="nt-actividad" class="ntab">🎨 Actividad</button>
+      <button onclick="nav('evaluacion')" id="nt-evaluacion" class="ntab">📊 Evaluación</button>
+      <button onclick="nav('acerca')" id="nt-acerca" class="ntab">ℹ️ Acerca de</button>
+    </nav>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-3 py-5">
+
+<!-- ═══ SECCIÓN 1: CONCEPTOS ═══ -->
+<section id="sec-conceptos" class="sec on fin">
+
+  <div class="text-center mb-7">
+    <h2 class="text-3xl font-bold text-gray-800 mb-2">¿Qué es <span style="color:#1b6ca8">Trazo & Dato</span>?</h2>
+    <p class="text-gray-500 max-w-2xl mx-auto text-sm leading-relaxed">Una herramienta de análisis pedagógico que usa procesamiento de imagen para comprender el desarrollo grafomotor y cognitivo de niños de 2 a 5 años — siempre como <strong>apoyo al docente</strong>, nunca como reemplazo.</p>
+  </div>
+
+  <div class="card p-5 mb-5" style="border-left:5px solid #e8a838">
+    <h3 class="font-semibold text-gray-700 mb-2">🎯 Propósito del OVA</h3>
+    <p class="text-gray-600 text-sm leading-relaxed">Este Objeto Virtual de Aprendizaje permite al docente de preescolar simular y analizar el dibujo infantil a través de <strong>5 indicadores de madurez visomotora</strong>, generando reportes pedagógicos constructivos con rutas de andamiaje personalizadas. El análisis es una <em>"fotografía del momento del desarrollo"</em>, no un diagnóstico clínico. Marco normativo: <strong>Derechos Básicos de Aprendizaje (DBA) — MEN Colombia</strong>.</p>
+  </div>
+
+  <h3 class="text-xl font-bold text-gray-700 mb-4">📐 Los 5 Indicadores de Madurez Visomotora</h3>
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+
+    <div class="card p-5">
+      <div class="flex items-center gap-3 mb-3">
+        <div style="background:#dbeafe;color:#1e40af;border-radius:10px;width:42px;height:42px;display:flex;align-items:center;justify-content:center;font-size:20px">💪</div>
+        <h4 class="font-semibold text-gray-700 text-sm">1. Densidad y Presión de Trazo</h4>
+      </div>
+      <p class="text-gray-500 text-xs leading-relaxed">Mide el nivel de tensión muscular y control motor fino. Refleja la fuerza que el niño ejerce al trazar, relacionada con el tono muscular y la madurez neuromotriz.</p>
+      <div class="mt-3 p-2 bg-blue-50 rounded-lg"><p class="text-blue-700 text-xs"><strong>Fuente:</strong> Análisis de grosor y variabilidad del trazo digital simulado por velocidad.</p></div>
+    </div>
+
+    <div class="card p-5">
+      <div class="flex items-center gap-3 mb-3">
+        <div style="background:#d1fae5;color:#065f46;border-radius:10px;width:42px;height:42px;display:flex;align-items:center;justify-content:center;font-size:20px">🗺️</div>
+        <h4 class="font-semibold text-gray-700 text-sm">2. Ocupación del Espacio</h4>
+      </div>
+      <p class="text-gray-500 text-xs leading-relaxed">Evalúa cómo el niño distribuye sus trazos en el plano disponible. Refleja seguridad, planificación espacial y percepción del entorno.</p>
+      <div class="mt-3 p-2 bg-green-50 rounded-lg"><p class="text-green-700 text-xs"><strong>Fuente:</strong> Segmentación por cuadrantes del lienzo digital (grilla 6×6).</p></div>
+    </div>
+
+    <div class="card p-5">
+      <div class="flex items-center gap-3 mb-3">
+        <div style="background:#fef3c7;color:#92400e;border-radius:10px;width:42px;height:42px;display:flex;align-items:center;justify-content:center;font-size:20px">🎨</div>
+        <h4 class="font-semibold text-gray-700 text-sm">3. Riqueza Cromática</h4>
+      </div>
+      <p class="text-gray-500 text-xs leading-relaxed">Analiza la variedad de colores utilizados. Indica madurez en la representación de la realidad y expresión del estado anímico.</p>
+      <div class="mt-3 p-2 bg-yellow-50 rounded-lg"><p class="text-yellow-700 text-xs">⚠️ Un solo color no implica problema emocional sin contexto verbal del niño.</p></div>
+    </div>
+
+    <div class="card p-5">
+      <div class="flex items-center gap-3 mb-3">
+        <div style="background:#fce7f3;color:#9d174d;border-radius:10px;width:42px;height:42px;display:flex;align-items:center;justify-content:center;font-size:20px">〰️</div>
+        <h4 class="font-semibold text-gray-700 text-sm">4. Fluidez del Trazo</h4>
+      </div>
+      <p class="text-gray-500 text-xs leading-relaxed">Mide la continuidad y suavidad de los trazos. Alta fluidez indica buen control inhibitorio y coordinación visomotriz sostenida.</p>
+      <div class="mt-3 p-2 rounded-lg" style="background:#fce7f3"><p class="text-xs" style="color:#9d174d"><strong>Fuente:</strong> Razón distancia directa / longitud de trayectoria del trazo.</p></div>
+    </div>
+
+    <div class="card p-5">
+      <div class="flex items-center gap-3 mb-3">
+        <div style="background:#ede9fe;color:#5b21b6;border-radius:10px;width:42px;height:42px;display:flex;align-items:center;justify-content:center;font-size:20px">⭕</div>
+        <h4 class="font-semibold text-gray-700 text-sm">5. Cierre de Formas</h4>
+      </div>
+      <p class="text-gray-500 text-xs leading-relaxed">Evalúa si el niño puede completar formas cerradas. Indica pensamiento simbólico y planificación del esquema gráfico.</p>
+      <div class="mt-3 p-2 bg-purple-50 rounded-lg"><p class="text-purple-700 text-xs"><strong>Fuente:</strong> Detección de trazos con proximidad inicio-fin relativa a su longitud.</p></div>
+    </div>
+
+    <div class="card p-5" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);border:1.5px dashed #1b6ca8">
+      <div class="flex items-center gap-3 mb-3">
+        <div style="background:#1b6ca8;color:white;border-radius:10px;width:42px;height:42px;display:flex;align-items:center;justify-content:center;font-size:20px">⚖️</div>
+        <h4 class="font-semibold text-blue-800 text-sm">Consideración Ética</h4>
+      </div>
+      <p class="text-gray-600 text-xs leading-relaxed">Este sistema <strong>NO genera diagnósticos clínicos</strong>. Evita etiquetas negativas. Ningún resultado reemplaza la observación docente directa ni el diálogo con la familia. Se evita el "determinismo algorítmico".</p>
+    </div>
+  </div>
+
+  <div class="card p-5 mb-6">
+    <h3 class="font-semibold text-gray-700 mb-4">📈 Niveles de Desempeño — Lenguaje Constructivo</h3>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="p-4 bg-blue-50 rounded-xl border border-blue-200">
+        <div class="flex items-center gap-2 mb-2"><div class="w-3 h-3 rounded-full bg-blue-500"></div><span class="font-semibold text-blue-800 text-sm">🌱 Explorador Inicial</span></div>
+        <p class="text-blue-700 text-xs">El niño está comenzando a explorar el indicador. Requiere actividades de base y refuerzo lúdico previo. (0 – 34%)</p>
+      </div>
+      <div class="p-4 bg-amber-50 rounded-xl border border-amber-200">
+        <div class="flex items-center gap-2 mb-2"><div class="w-3 h-3 rounded-full bg-amber-500"></div><span class="font-semibold text-amber-800 text-sm">🔨 Creador en Proceso</span></div>
+        <p class="text-amber-700 text-xs">Muestra avance y consolidación progresiva. El andamiaje docente potenciará la transición. (35 – 67%)</p>
+      </div>
+      <div class="p-4 bg-green-50 rounded-xl border border-green-200">
+        <div class="flex items-center gap-2 mb-2"><div class="w-3 h-3 rounded-full bg-green-500"></div><span class="font-semibold text-green-800 text-sm">⭐ Maestro del Trazo</span></div>
+        <p class="text-green-700 text-xs">El indicador está consolidado para su nivel de desarrollo. Enriquecer con nuevos retos. (68 – 100%)</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="text-center pb-4">
+    <button onclick="nav('actividad')" class="btn-p px-8 py-3" style="font-size:15px;background:linear-gradient(135deg,#0c2340,#1b6ca8)">🎨 Ir a la Actividad Interactiva →</button>
+  </div>
+</section>
+
+<!-- ═══ SECCIÓN 2: ACTIVIDAD ═══ -->
+<section id="sec-actividad" class="sec fin">
+  <div class="flex flex-col lg:flex-row gap-5">
+
+    <!-- Controls panel -->
+    <div class="lg:w-64 flex-shrink-0 flex flex-col gap-4">
+
+      <div class="card p-4">
+        <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">👤 Estudiante</h3>
+        <input type="text" id="sName" placeholder="Nombre" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm mb-2 focus:outline-none focus:ring-2 focus:ring-blue-300">
+        <div class="flex gap-2">
+          <input type="number" id="sAge" placeholder="Edad" min="2" max="5" class="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
+          <select id="sGroup" class="w-full border border-gray-200 rounded-lg px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
+            <option value="">Grupo</option>
+            <option>Semillitas</option><option>Exploradores</option><option>Creadores</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card p-4">
+        <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">🖼️ Propuesta de Dibujo</h3>
+        <div class="grid grid-cols-3 gap-1.5">
+          <div class="pcrd on" onclick="selPrompt('libre','✏️','Dibujo Libre')" id="pc-libre"><div class="text-xl">✏️</div><div class="text-xs text-gray-600">Libre</div></div>
+          <div class="pcrd" onclick="selPrompt('arbol','🌳','Árbol')" id="pc-arbol"><div class="text-xl">🌳</div><div class="text-xs text-gray-600">Árbol</div></div>
+          <div class="pcrd" onclick="selPrompt('casa','🏠','Casa')" id="pc-casa"><div class="text-xl">🏠</div><div class="text-xs text-gray-600">Casa</div></div>
+          <div class="pcrd" onclick="selPrompt('carro','🚗','Carro')" id="pc-carro"><div class="text-xl">🚗</div><div class="text-xs text-gray-600">Carro</div></div>
+          <div class="pcrd" onclick="selPrompt('montanas','⛰️','Montañas')" id="pc-montanas"><div class="text-xl">⛰️</div><div class="text-xs text-gray-600">Montañas</div></div>
+          <div class="pcrd" onclick="selPrompt('persona','🧒','Persona')" id="pc-persona"><div class="text-xl">🧒</div><div class="text-xs text-gray-600">Persona</div></div>
+          <div class="pcrd" onclick="selPrompt('sol','☀️','Sol')" id="pc-sol"><div class="text-xl">☀️</div><div class="text-xs text-gray-600">Sol</div></div>
+          <div class="pcrd" onclick="selPrompt('pez','🐟','Pez')" id="pc-pez"><div class="text-xl">🐟</div><div class="text-xs text-gray-600">Pez</div></div>
+          <div class="pcrd" onclick="selPrompt('mariposa','🦋','Mariposa')" id="pc-mariposa"><div class="text-xl">🦋</div><div class="text-xs text-gray-600">Mariposa</div></div>
+        </div>
+        <label class="flex items-center gap-2 mt-3 text-xs text-gray-500 cursor-pointer">
+          <input type="checkbox" id="showGuide" checked onchange="drawGuide()" class="rounded"> Mostrar guía
+        </label>
+      </div>
+
+      <div class="card p-4">
+        <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">🎨 Colores</h3>
+        <div class="flex flex-wrap gap-1.5 mb-3">
+          <div class="cswatch on" style="background:#1a1a2e" onclick="selCol('#1a1a2e',this)"></div>
+          <div class="cswatch" style="background:#e74c3c" onclick="selCol('#e74c3c',this)"></div>
+          <div class="cswatch" style="background:#e67e22" onclick="selCol('#e67e22',this)"></div>
+          <div class="cswatch" style="background:#f1c40f" onclick="selCol('#f1c40f',this)"></div>
+          <div class="cswatch" style="background:#27ae60" onclick="selCol('#27ae60',this)"></div>
+          <div class="cswatch" style="background:#3498db" onclick="selCol('#3498db',this)"></div>
+          <div class="cswatch" style="background:#9b59b6" onclick="selCol('#9b59b6',this)"></div>
+          <div class="cswatch" style="background:#e91e8c" onclick="selCol('#e91e8c',this)"></div>
+          <div class="cswatch" style="background:#795548" onclick="selCol('#795548',this)"></div>
+          <div class="cswatch" style="background:#607d8b" onclick="selCol('#607d8b',this)"></div>
+          <div class="cswatch" style="background:#ecf0f1;border:1.5px solid #cbd5e1" onclick="selCol('#ecf0f1',this)"></div>
+          <div class="cswatch" style="background:#ffffff;border:1.5px solid #cbd5e1" onclick="selCol('#ffffff',this)"></div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-gray-400">Custom:</span>
+          <input type="color" value="#1a1a2e" onchange="selCol(this.value,null)" class="h-7 w-14 border border-gray-200 rounded cursor-pointer">
+        </div>
+      </div>
+
+      <div class="card p-4">
+        <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">🖌️ Trazo</h3>
+        <input type="range" id="bSize" min="1" max="20" value="4" oninput="bsz=parseInt(this.value);document.getElementById('bszV').textContent=this.value+'px'" class="w-full mb-1">
+        <div class="flex justify-between text-xs text-gray-400"><span>Fino</span><span id="bszV">4px</span><span>Grueso</span></div>
+      </div>
+
+      <div class="card p-4">
+        <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">🛠️ Herramientas</h3>
+        <div class="flex gap-2 mb-2">
+          <button class="tbtn on" id="tb-pen" onclick="selTool('pen',this)">✏️ Lápiz</button>
+          <button class="tbtn" id="tb-eraser" onclick="selTool('eraser',this)">🧹 Borrador</button>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="undoLast()" class="btn-s text-xs flex-1" style="padding:6px">↩️ Deshacer</button>
+          <button onclick="clearAll()" class="btn-s text-xs flex-1" style="padding:6px;color:#dc2626;border-color:#dc2626">🗑️ Limpiar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Canvas area -->
+    <div class="flex-1 flex flex-col gap-4">
+      <div class="card p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-semibold text-gray-600">🖼️ Lienzo de Dibujo</h3>
+          <span id="promptLbl" class="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-1 rounded-full">✏️ Dibujo Libre</span>
+        </div>
+        <div style="position:relative;width:100%">
+          <canvas id="guideCanvas"></canvas>
+          <canvas id="drawCanvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Real-time indicators -->
+      <div class="card p-4">
+        <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">📊 Indicadores en Tiempo Real</h3>
+        <div class="grid grid-cols-5 gap-2">
+          <div class="text-center p-2 bg-blue-50 rounded-xl">
+            <div class="text-lg">💪</div>
+            <div class="text-xs text-gray-400 mt-0.5">Presión</div>
+            <div id="rv-presion" class="text-sm font-bold text-blue-600">—</div>
+          </div>
+          <div class="text-center p-2 bg-green-50 rounded-xl">
+            <div class="text-lg">🗺️</div>
+            <div class="text-xs text-gray-400 mt-0.5">Espacio</div>
+            <div id="rv-espacio" class="text-sm font-bold text-green-600">—</div>
+          </div>
+          <div class="text-center p-2 bg-amber-50 rounded-xl">
+            <div class="text-lg">🎨</div>
+            <div class="text-xs text-gray-400 mt-0.5">Colores</div>
+            <div id="rv-cromatica" class="text-sm font-bold text-amber-600">—</div>
+          </div>
+          <div class="text-center p-2 rounded-xl" style="background:#fce7f3">
+            <div class="text-lg">〰️</div>
+            <div class="text-xs text-gray-400 mt-0.5">Fluidez</div>
+            <div id="rv-fluidez" class="text-sm font-bold" style="color:#9d174d">—</div>
+          </div>
+          <div class="text-center p-2 bg-purple-50 rounded-xl">
+            <div class="text-lg">⭕</div>
+            <div class="text-xs text-gray-400 mt-0.5">Cierre</div>
+            <div id="rv-cierre" class="text-sm font-bold text-purple-600">—</div>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="doAnalysis()" class="btn-p w-full py-3 font-bold" style="font-size:15px;background:linear-gradient(135deg,#0c2340,#1b6ca8);border-radius:12px">
+        🔍 Analizar Dibujo y Generar Reporte Pedagógico
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SECCIÓN 3: EVALUACIÓN ═══ -->
+<section id="sec-evaluacion" class="sec fin">
+  <div id="noReport" class="text-center py-16">
+    <div class="text-6xl mb-4">📋</div>
+    <h3 class="text-xl font-semibold text-gray-500 mb-2">Aún no hay análisis disponible</h3>
+    <p class="text-gray-400 mb-5 text-sm">Realiza un dibujo en la sección Actividad y presiona "Analizar".</p>
+    <button onclick="nav('actividad')" class="btn-p">🎨 Ir a la Actividad</button>
+  </div>
+  <div id="reportBox" class="hidden">
+    <!-- Report header -->
+    <div class="card p-6 mb-5" style="background:linear-gradient(135deg,#0c2340,#1b6ca8);color:white">
+      <div class="flex items-center justify-between flex-wrap gap-4">
+        <div>
+          <h2 class="text-2xl font-bold">Reporte Pedagógico Grafomotor</h2>
+          <p class="text-blue-200 text-sm mt-1">Trazo & Dato · George's Noble School · Montería, Córdoba</p>
+        </div>
+        <div class="text-right">
+          <div id="rStudentName" class="text-lg font-semibold"></div>
+          <div id="rDate" class="text-blue-200 text-sm"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-5">
+      <div class="card p-5">
+        <h3 class="font-semibold text-gray-700 mb-3 text-center text-sm">Perfil Grafomotor</h3>
+        <div class="flex justify-center">
+          <svg id="radar" viewBox="0 0 300 290" style="width:100%;max-width:280px"></svg>
+        </div>
+        <p id="rSummary" class="text-xs text-gray-500 text-center mt-3"></p>
+      </div>
+      <div class="lg:col-span-2">
+        <h3 class="font-semibold text-gray-700 mb-3 text-sm">Resultados por Indicador</h3>
+        <div class="flex flex-col gap-3" id="scoreCards"></div>
+      </div>
+    </div>
+
+    <div class="card p-5 mb-5">
+      <h3 class="font-semibold text-gray-700 mb-4">📋 Rúbrica Automatizada</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs">
+          <thead><tr style="background:#0c2340;color:white">
+            <th class="text-left px-3 py-3 rounded-tl-lg">Indicador</th>
+            <th class="text-center px-3 py-3 w-36">Nivel</th>
+            <th class="text-left px-3 py-3">Observación Pedagógica</th>
+            <th class="text-left px-3 py-3 rounded-tr-lg w-40">Fortaleza Detectada</th>
+          </tr></thead>
+          <tbody id="rubricBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card p-5 mb-5">
+      <h3 class="font-semibold text-gray-700 mb-1">🌱 Ruta de Andamiaje Personalizada</h3>
+      <p class="text-gray-400 text-xs mb-4">Actividades específicas para los indicadores que más necesitan fortalecimiento. Basadas en el modelo Trazo & Dato y los DBA de Preescolar MEN Colombia.</p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="scaffoldBox"></div>
+    </div>
+
+    <div class="card p-5 mb-5">
+      <h3 class="font-semibold text-gray-700 mb-3">📝 Notas del Docente</h3>
+      <textarea id="teacherNotes" rows="3" placeholder="Observaciones adicionales, condiciones de la sesión, contexto del estudiante..." class="w-full border border-gray-200 rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200 resize-none"></textarea>
+      <p class="text-xs text-gray-400 mt-2">⚠️ Este reporte es un punto de partida. La observación directa y el diálogo con la familia son indispensables para una interpretación completa y ética.</p>
+    </div>
+
+    <div class="flex gap-3 flex-wrap np">
+      <button onclick="window.print()" class="btn-p">🖨️ Imprimir Reporte</button>
+      <button onclick="nav('actividad')" class="btn-s">🎨 Nuevo Análisis</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SECCIÓN 4: ACERCA DE ═══ -->
+<section id="sec-acerca" class="sec fin">
+  <div class="max-w-3xl mx-auto">
+
+    <div class="card p-8 mb-5 text-center" style="background:linear-gradient(135deg,#0c2340,#1b6ca8)">
+      <div style="font-size:56px;margin-bottom:10px">✏️</div>
+      <h2 class="text-3xl font-bold text-white mb-1">Trazo <span style="color:#e8a838">&</span> Dato</h2>
+      <p class="text-blue-200 mb-4">OVA de Análisis Grafomotor para Primera Infancia</p>
+      <div style="background:rgba(255,255,255,.15);border-radius:10px;padding:10px 20px;display:inline-block">
+        <p class="text-white text-sm font-medium">George's Noble School · Montería, Córdoba, Colombia</p>
+      </div>
+    </div>
+
+    <div class="card p-6 mb-5">
+      <h3 class="font-semibold text-gray-700 mb-4">👥 Equipo Investigador</h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="text-center p-4 bg-blue-50 rounded-xl">
+          <div class="text-4xl mb-2">👩‍🏫</div>
+          <div class="font-semibold text-gray-700">Leina López</div>
+          <div class="text-xs text-gray-500 mt-1">Investigadora</div>
+        </div>
+        <div class="text-center p-4 bg-amber-50 rounded-xl">
+          <div class="text-4xl mb-2">👨‍💻</div>
+          <div class="font-semibold text-gray-700">Alexander Toscano</div>
+          <div class="text-xs text-gray-500 mt-1">Investigador</div>
+        </div>
+        <div class="text-center p-4 bg-green-50 rounded-xl">
+          <div class="text-4xl mb-2">👨‍🏫</div>
+          <div class="font-semibold text-gray-700">Samir Rubio</div>
+          <div class="text-xs text-gray-500 mt-1">Investigador</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card p-6 mb-5">
+      <h3 class="font-semibold text-gray-700 mb-3">🎓 Contexto Académico</h3>
+      <div class="flex items-start gap-4">
+        <div style="background:#dbeafe;border-radius:10px;padding:12px;font-size:28px;flex-shrink:0">🏛️</div>
+        <div>
+          <p class="font-semibold text-gray-700">Maestría en Innovación Educativa</p>
+          <p class="text-gray-500 text-sm mt-1 leading-relaxed">Este OVA es producto de la investigación-acción del proyecto <em>Trazo & Dato</em>, desarrollado en el marco de la Maestría en Innovación Educativa como respuesta a la necesidad de evaluación sistemática del desarrollo grafomotor en la primera infancia usando IA de forma responsable.</p>
+          <p class="text-blue-700 text-sm font-semibold mt-2">📅 Mayo de 2026</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card p-6 mb-5">
+      <h3 class="font-semibold text-gray-700 mb-3">🔬 Fundamentos Científicos</h3>
+      <div class="space-y-2 text-sm text-gray-600">
+        <p><span class="text-blue-500 font-bold">▸</span> <strong>Neuropsicología del Desarrollo:</strong> Indicadores basados en el desarrollo grafomotor (2-5 años) según los modelos de Lurçat (1980) y Rigal (2006).</p>
+        <p><span class="text-blue-500 font-bold">▸</span> <strong>IA Educativa Responsable:</strong> El análisis evita el "determinismo algorítmico". Ningún resultado constituye diagnóstico clínico (Williamson, 2019).</p>
+        <p><span class="text-blue-500 font-bold">▸</span> <strong>DBA Colombia:</strong> Alineado con los Derechos Básicos de Aprendizaje del MEN en expresión artística y desarrollo motor en preescolar.</p>
+        <p><span class="text-blue-500 font-bold">▸</span> <strong>Ética Cromática:</strong> Se evitan los semáforos rojo/verde para categorizar niños, utilizando lenguaje de potencial y desarrollo.</p>
+      </div>
+    </div>
+
+    <div class="card p-4 text-center" style="background:#f8fafc;border:1.5px dashed #cbd5e1">
+      <p class="text-xs text-gray-400">Recurso educativo de uso pedagógico y académico · Montería, Córdoba, Colombia · 2026</p>
+      <p class="text-xs text-gray-300 mt-1">Trazo & Dato OVA v1.0 · HTML5 + Tailwind CSS · Procesamiento local</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+// ══════════════════════════════════════════════
+//  TRAZO & DATO — MOTOR PRINCIPAL
+// ══════════════════════════════════════════════
+
+// State
+let tool='pen', col='#1a1a2e', bsz=4;
+let drawing=false, strokes=[], curStroke=null;
+let lx,ly,lt, colsUsed=new Set(['#1a1a2e']);
+let curPrompt='libre';
+
+const dc = document.getElementById('drawCanvas');
+const gc = document.getElementById('guideCanvas');
+const ctx = dc.getContext('2d');
+const gx = gc.getContext('2d');
+
+// ── Canvas Init ──
+function initCanvas(){
+  const par = dc.parentElement;
+  const w = par.offsetWidth;
+  const h = Math.round(w * 0.56);
+  [dc,gc].forEach(c=>{ c.width=w; c.height=h; c.style.height=h+'px'; });
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h);
+  drawGuide();
+}
+window.addEventListener('resize',()=>{ if(document.getElementById('sec-actividad').classList.contains('on')) initCanvas(); });
+
+// ── Navigation ──
+function nav(id){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.ntab').forEach(b=>b.classList.remove('on'));
+  document.getElementById('sec-'+id).classList.add('on');
+  document.getElementById('nt-'+id).classList.add('on');
+  if(id==='actividad') setTimeout(initCanvas,60);
+}
+
+// ── Pointer helpers ──
+function gpt(e){
+  const r=dc.getBoundingClientRect();
+  const sx=dc.width/r.width, sy=dc.height/r.height;
+  const src=e.touches?e.touches[0]:e;
+  return{x:(src.clientX-r.left)*sx, y:(src.clientY-r.top)*sy};
+}
+
+// ── Drawing ──
+function onDown(e){ e.preventDefault(); drawing=true; const p=gpt(e); lx=p.x;ly=p.y;lt=Date.now(); curStroke={pts:[{x:p.x,y:p.y,pr:1}],col:tool==='eraser'?'#fff':col,szs:[bsz],tool}; ctx.beginPath(); ctx.arc(p.x,p.y,bsz/2,0,Math.PI*2); ctx.fillStyle=tool==='eraser'?'#fff':col; ctx.fill(); }
+function onMove(e){ if(!drawing) return; e.preventDefault(); const p=gpt(e),now=Date.now(); const dt=Math.max(now-lt,1),dx=p.x-lx,dy=p.y-ly; const v=Math.sqrt(dx*dx+dy*dy)/dt; const pr=Math.max(0.4,Math.min(1.6,1-v*1.8)); const ds=tool==='eraser'?bsz*4:bsz*pr; ctx.beginPath(); ctx.moveTo(lx,ly); ctx.lineTo(p.x,p.y); ctx.strokeStyle=tool==='eraser'?'#fff':col; ctx.lineWidth=ds; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.stroke(); if(curStroke){curStroke.pts.push({x:p.x,y:p.y,pr});curStroke.szs.push(ds);} if(tool!=='eraser') colsUsed.add(col); lx=p.x;ly=p.y;lt=now; updRT(); }
+function onUp(){ if(!drawing)return; drawing=false; if(curStroke&&curStroke.pts.length>0){strokes.push(curStroke);curStroke=null;} updRT(); }
+
+dc.addEventListener('mousedown',onDown); dc.addEventListener('mousemove',onMove); dc.addEventListener('mouseup',onUp); dc.addEventListener('mouseleave',onUp);
+dc.addEventListener('touchstart',onDown,{passive:false}); dc.addEventListener('touchmove',onMove,{passive:false}); dc.addEventListener('touchend',onUp);
+
+// ── Tool / Color controls ──
+function selTool(t,btn){ tool=t; document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); }
+function selCol(c,el){ col=c; document.querySelectorAll('.cswatch').forEach(s=>s.classList.remove('on')); if(el) el.classList.add('on'); if(tool==='eraser') selTool('pen',document.getElementById('tb-pen')); }
+function undoLast(){ if(!strokes.length)return; strokes.pop(); redraw(); updRT(); }
+function clearAll(){ if(strokes.length&&!confirm('¿Limpiar el lienzo?'))return; strokes=[]; colsUsed=new Set([col]); ctx.fillStyle='#fff'; ctx.fillRect(0,0,dc.width,dc.height); updRT(); }
+function redraw(){ ctx.fillStyle='#fff'; ctx.fillRect(0,0,dc.width,dc.height); strokes.forEach(s=>{ if(s.pts.length<2)return; ctx.lineCap='round'; ctx.lineJoin='round'; for(let i=1;i<s.pts.length;i++){ ctx.beginPath(); ctx.moveTo(s.pts[i-1].x,s.pts[i-1].y); ctx.lineTo(s.pts[i].x,s.pts[i].y); ctx.strokeStyle=s.col; ctx.lineWidth=s.szs[i]||bsz; ctx.stroke(); } }); }
+
+// ── Prompt / Guide ──
+function selPrompt(id,emoji,label){ curPrompt=id; document.querySelectorAll('.pcrd').forEach(c=>c.classList.remove('on')); document.getElementById('pc-'+id).classList.add('on'); document.getElementById('promptLbl').textContent=emoji+' '+label; drawGuide(); }
+
+function drawGuide(){
+  gx.clearRect(0,0,gc.width,gc.height);
+  if(!document.getElementById('showGuide').checked||curPrompt==='libre')return;
+  const w=gc.width, h=gc.height, cx=w/2, cy=h/2;
+  gx.save(); gx.strokeStyle='rgba(96,165,250,0.55)'; gx.fillStyle='rgba(186,230,253,0.12)'; gx.lineWidth=2.5; gx.setLineDash([10,7]); gx.lineCap='round'; gx.lineJoin='round';
+  const G={
+    arbol:()=>{ gx.strokeRect(cx-w*.04,cy+h*.04,w*.08,h*.3); gx.beginPath(); gx.moveTo(cx,cy-h*.38); gx.lineTo(cx+w*.22,cy+h*.07); gx.lineTo(cx-w*.22,cy+h*.07); gx.closePath(); gx.stroke(); gx.fill(); },
+    casa:()=>{ const bx=cx-w*.2,by=cy-h*.18,bw=w*.4,bh=h*.35; gx.strokeRect(bx,by,bw,bh); gx.fillRect(bx,by,bw,bh); gx.beginPath(); gx.moveTo(bx-w*.03,by); gx.lineTo(cx,by-h*.24); gx.lineTo(bx+bw+w*.03,by); gx.closePath(); gx.stroke(); gx.fill(); gx.strokeRect(cx-bw*.12,by+bh*.52,bw*.24,bh*.48); gx.strokeRect(bx+bw*.1,by+bh*.12,bw*.22,bh*.24); gx.strokeRect(bx+bw*.65,by+bh*.12,bw*.22,bh*.24); },
+    carro:()=>{ const bx=cx-w*.26,by=cy-h*.06,bw=w*.52,bh=h*.22; gx.strokeRect(bx,by,bw,bh); gx.fillRect(bx,by,bw,bh); const cw=bw*.52,caby=by-h*.2; gx.beginPath(); gx.moveTo(bx+bw*.24,by); gx.lineTo(bx+bw*.32,caby); gx.lineTo(bx+bw*.68,caby); gx.lineTo(bx+bw*.76,by); gx.closePath(); gx.stroke(); gx.fill(); const wr=h*.11; [{x:bx+bw*.22},{x:bx+bw*.78}].forEach(o=>{gx.beginPath();gx.arc(o.x,by+bh,wr,0,Math.PI*2);gx.stroke();gx.fill();}); },
+    montanas:()=>{ gx.beginPath(); gx.moveTo(w*.02,h*.85); gx.lineTo(w*.2,h*.22); gx.lineTo(w*.38,h*.58); gx.lineTo(w*.5,h*.12); gx.lineTo(w*.65,h*.48); gx.lineTo(w*.8,h*.28); gx.lineTo(w*.98,h*.85); gx.closePath(); gx.stroke(); gx.fill(); },
+    persona:()=>{ const hr=h*.1; gx.beginPath(); gx.arc(cx,cy-h*.28,hr,0,Math.PI*2); gx.stroke(); gx.fill(); gx.beginPath(); gx.moveTo(cx,cy-h*.18); gx.lineTo(cx,cy+h*.15); gx.stroke(); gx.beginPath(); gx.moveTo(cx-w*.12,cy-h*.04); gx.lineTo(cx+w*.12,cy-h*.04); gx.stroke(); gx.beginPath(); gx.moveTo(cx,cy+h*.15); gx.lineTo(cx-w*.08,cy+h*.36); gx.moveTo(cx,cy+h*.15); gx.lineTo(cx+w*.08,cy+h*.36); gx.stroke(); },
+    sol:()=>{ const r=Math.min(w,h)*.14; gx.beginPath(); gx.arc(cx,cy,r,0,Math.PI*2); gx.stroke(); gx.fill(); for(let i=0;i<8;i++){const a=i*Math.PI*2/8; gx.beginPath(); gx.moveTo(cx+Math.cos(a)*r*1.3,cy+Math.sin(a)*r*1.3); gx.lineTo(cx+Math.cos(a)*r*1.85,cy+Math.sin(a)*r*1.85); gx.stroke();} },
+    pez:()=>{ gx.beginPath(); gx.ellipse(cx-w*.04,cy,w*.2,h*.15,0,0,Math.PI*2); gx.stroke(); gx.fill(); gx.beginPath(); gx.moveTo(cx+w*.16,cy-h*.16); gx.lineTo(cx+w*.3,cy); gx.lineTo(cx+w*.16,cy+h*.16); gx.closePath(); gx.stroke(); gx.fill(); gx.beginPath(); gx.arc(cx-w*.17,cy-h*.03,h*.025,0,Math.PI*2); gx.stroke(); },
+    mariposa:()=>{ [[cx-w*.15,cy-h*.1,w*.14,h*.19,-0.4],[cx-w*.12,cy+h*.1,w*.1,h*.12,0.4],[cx+w*.15,cy-h*.1,w*.14,h*.19,0.4],[cx+w*.12,cy+h*.1,w*.1,h*.12,-0.4]].forEach(a=>{gx.beginPath();gx.ellipse(a[0],a[1],a[2],a[3],a[4],0,Math.PI*2);gx.stroke();gx.fill();}); gx.lineWidth=3.5; gx.beginPath(); gx.moveTo(cx,cy-h*.22); gx.lineTo(cx,cy+h*.22); gx.stroke(); }
+  };
+  if(G[curPrompt]) G[curPrompt]();
+  // Prompt text
+  gx.restore(); gx.save(); gx.font='bold 13px Segoe UI'; gx.fillStyle='rgba(96,165,250,0.7)'; gx.textAlign='center'; gx.fillText('✏️ Dibuja aquí tu '+({arbol:'árbol',casa:'casa',carro:'carro',montanas:'montañas',persona:'persona',sol:'sol',pez:'pez',mariposa:'mariposa'}[curPrompt]||''), w/2, h-16); gx.restore();
+}
+
+// ── Metrics ──
+function calcMetrics(){
+  const w=dc.width, h=dc.height;
+  // 1. Pressure
+  let ps=[]; strokes.forEach(s=>s.pts.forEach(p=>p.pr&&ps.push(p.pr)));
+  const avgPr=ps.length?ps.reduce((a,b)=>a+b,0)/ps.length:0.5;
+  const vPr=ps.length?ps.reduce((a,b)=>a+Math.pow(b-avgPr,2),0)/ps.length:0;
+  const presion=strokes.length?Math.min(100,Math.max(15,Math.round(avgPr*58+vPr*90))):0;
+
+  // 2. Space (6x6 grid)
+  let occ=0; const gs=6, imd=ctx.getImageData(0,0,w,h); const cw=Math.floor(w/gs),ch=Math.floor(h/gs);
+  for(let r=0;r<gs;r++) for(let c=0;c<gs;c++){
+    let hit=false;
+    for(let py=r*ch;py<(r+1)*ch&&!hit;py++) for(let px=c*cw;px<(c+1)*cw&&!hit;px++){
+      const i=(py*w+px)*4; if(imd.data[i]<235||imd.data[i+1]<235||imd.data[i+2]<235) hit=true;
+    } if(hit) occ++;
+  }
+  const espacio=Math.round(occ/(gs*gs)*100);
+
+  // 3. Color richness
+  const nc=colsUsed.size; const cromatica=Math.min(100,nc===1?20:nc===2?45:nc===3?65:nc===4?80:100);
+
+  // 4. Fluidity
+  let fsum=0,fcnt=0;
+  strokes.filter(s=>s.tool!=='eraser'&&s.pts.length>=4).forEach(s=>{
+    const pts=s.pts; let plen=0;
+    for(let i=1;i<pts.length;i++) plen+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);
+    const dd=Math.hypot(pts[pts.length-1].x-pts[0].x,pts[pts.length-1].y-pts[0].y);
+    let dc2=0;
+    for(let i=2;i<pts.length;i++){const dx1=pts[i-1].x-pts[i-2].x,dy1=pts[i-1].y-pts[i-2].y,dx2=pts[i].x-pts[i-1].x,dy2=pts[i].y-pts[i-1].y;const mg=Math.hypot(dx1,dy1)*Math.hypot(dx2,dy2);if(mg>0&&(dx1*dx2+dy1*dy2)/mg<-0.35) dc2++;}
+    fsum+=plen>8?Math.min(100,(dd/plen)*65+Math.max(0,(0.12-dc2/pts.length)*400)):40; fcnt++;
+  });
+  const fluidez=fcnt?Math.min(100,Math.max(0,Math.round(fsum/fcnt))):0;
+
+  // 5. Closure
+  let cls=0,lgs=0;
+  strokes.filter(s=>s.tool!=='eraser'&&s.pts.length>=12).forEach(s=>{
+    lgs++; const pts=s.pts; let pl=0;
+    for(let i=1;i<pts.length;i++) pl+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);
+    if(Math.hypot(pts[pts.length-1].x-pts[0].x,pts[pts.length-1].y-pts[0].y)<pl*0.22&&pl>35) cls++;
+  });
+  const cierre=lgs?Math.round(cls/lgs*100):0;
+
+  return{presion,espacio,cromatica,fluidez,cierre};
+}
+
+function updRT(){
+  if(!strokes.length){['presion','espacio','cromatica','fluidez','cierre'].forEach(k=>document.getElementById('rv-'+k).textContent='—');return;}
+  const m=calcMetrics();
+  ['presion','espacio','cromatica','fluidez','cierre'].forEach(k=>document.getElementById('rv-'+k).textContent=m[k]+'%');
+}
+
+// ── Indicator metadata ──
+const INDS=[
+  {k:'presion',e:'💪',n:'Presión de Trazo',
+   desc:{inicial:'El niño explora el control motor fino en etapas iniciales. Los músculos pequeños de la mano están madurando. Esta variación en la presión es completamente normal y esperada.',proceso:'Se observa un control motor fino en consolidación progresiva. El niño regula su fuerza con mayor intención.',logrado:'Excelente control de la presión manual. El niño evidencia madurez neuromotriz al modular de forma fluida la intensidad del trazo.'},
+   fort:{inicial:'Muestra disposición exploratoria con el material gráfico.',proceso:'Progresa en la regulación del tono muscular.',logrado:'Domina el control inhibitorio y la fuerza motriz fina.'}},
+  {k:'espacio',e:'🗺️',n:'Ocupación del Espacio',
+   desc:{inicial:'El niño concentra sus trazos en áreas específicas del plano, lo cual es propio de esta etapa. Refleja la construcción activa de la percepción espacial.',proceso:'Se observa una distribución espacial más amplia, indicando crecimiento en la seguridad y planificación gráfica del entorno.',logrado:'El niño demuestra comprensión sólida del espacio disponible, distribuyendo su producción gráfica de forma equilibrada por todo el plano.'},
+   fort:{inicial:'Identifica una zona de anclaje como punto de partida seguro.',proceso:'Explora con intención zonas del plano no usadas antes.',logrado:'Planifica y organiza su producción en todo el espacio disponible.'}},
+  {k:'cromatica',e:'🎨',n:'Riqueza Cromática',
+   desc:{inicial:'El niño realiza su exploración gráfica con una paleta reducida. No se infiere ningún estado emocional; puede reflejar preferencia estética o familiaridad con el material.',proceso:'Se observa una paleta en expansión, indicando mayor exploración de las posibilidades expresivas del color.',logrado:'El niño utiliza una paleta cromática diversa, mostrando riqueza en la expresión visual y comprensión de las posibilidades comunicativas del color.'},
+   fort:{inicial:'Muestra coherencia e intención en el uso de los materiales.',proceso:'Experimenta con combinaciones cromáticas con mayor seguridad.',logrado:'Usa el color como herramienta expresiva y comunicativa consciente.'}},
+  {k:'fluidez',e:'〰️',n:'Fluidez del Trazo',
+   desc:{inicial:'Los trazos presentan discontinuidad, propio de las etapas iniciales del desarrollo grafomotor. Cada segmento requiere alta concentración y es un logro en sí mismo.',proceso:'Se observan trazos de mayor continuidad, evidenciando avance en el control visomotriz y la capacidad de sostenimiento del movimiento.',logrado:'Los trazos son continuos, fluidos y controlados. El niño evidencia excelente coordinación ojo-mano y capacidad de inhibición motriz consciente.'},
+   fort:{inicial:'Demuestra concentración y esfuerzo sostenido en cada segmento.',proceso:'Mayor sostenimiento del movimiento en trayectorias más largas.',logrado:'Ejecuta movimientos gráficos fluidos con alta coordinación visomotriz.'}},
+  {k:'cierre',e:'⭕',n:'Cierre de Formas',
+   desc:{inicial:'El niño está desarrollando la capacidad de retornar al punto de inicio, habilidad que requiere planificación espacial y control del movimiento circular.',proceso:'Se detectan intentos de cierre de formas en desarrollo. El niño comienza a proyectar mentalmente el recorrido para completar una figura.',logrado:'El niño logra el cierre de formas de manera consistente, indicando desarrollo sólido del pensamiento simbólico y la planificación motriz.'},
+   fort:{inicial:'Muestra conciencia del plano y explora el movimiento circular.',proceso:'Evidencia planificación incipiente del recorrido gráfico cerrado.',logrado:'Domina la representación de formas cerradas con intención y control.'}}
+];
+
+const SCAFF={
+  presion:[{i:'🖐️',t:'Rincón de Masas y Arcilla',d:'Trabajar con plastilina haciendo "churros" y figuras. Fortalece la musculatura de la mano y regula el tono muscular. Ideal antes de cada sesión de dibujo.'},{i:'✂️',t:'Juego de Pinza Fina',d:'Rasgado de papel, ensartado de cuentas, abrir/cerrar pinzas de ropa. Mejora la coordinación y fuerza de los dedos índice y pulgar.'},{i:'🌊',t:'Trazo en Arena o Harina',d:'Trazar formas en una bandeja con arena o harina. La resistencia del material retroalimenta sensorialmente el movimiento y ayuda a calibrar la presión.'}],
+  espacio:[{i:'🗺️',t:'Reto de las Esquinas',d:'"¿Qué hay en las esquinas de tu dibujo?" Proponer retos que inviten a dibujar en zonas del papel no exploradas, expandiendo el mapa mental del espacio.'},{i:'📐',t:'Cuadrícula Exploratoria',d:'Dar papel con cuadrícula grande (5×5). Pedir al niño que ponga al menos un elemento en cada cuadro. Fomenta la planificación y distribución espacial.'},{i:'☁️',t:'Historia del Cielo',d:'"¿Qué hay arriba en el cielo de tus dibujos?" Estimula el uso del espacio superior y la representación de entornos más amplios y detallados.'}],
+  cromatica:[{i:'🌳',t:'Visita al Jardín',d:'Observar plantas y flores del patio. Pedir que busquen y dibujen todos los colores encontrados. Conecta la paleta cromática con el entorno natural real de Montería.'},{i:'📚',t:'Galería de Ilustradores',d:'Compartir cuentos con ilustraciones coloridas. Preguntar "¿Qué colores usó el artista? ¿Por qué?". Enriquece el repertorio visual y la intención cromática.'},{i:'🌈',t:'Mezcla Libre',d:'Ofrecer solo colores primarios (rojo, azul, amarillo + blanco). Explorar qué colores se obtienen al mezclar. Genera curiosidad cromática y experimentación activa.'}],
+  fluidez:[{i:'🎯',t:'Laberintos y Caminos',d:'Hojas con caminos anchos que el niño debe "recorrer" sin salirse. Reducir el ancho progresivamente. Desarrolla el control de frenado motor de forma lúdica.'},{i:'✈️',t:'Trayectorias en el Aire',d:'Antes de dibujar, practicar el movimiento en el aire con el brazo extendido siguiendo la forma a trazar. Integra el esquema corporal con el grafomotor.'},{i:'🌊',t:'Olas y Espirales Rítmicas',d:'Practicar olas, espirales y bucles con música suave. Los movimientos rítmicos favorecen la continuidad y la fluidez natural del trazo.'}],
+  cierre:[{i:'⭕',t:'Círculos con Témpera',d:'Pintar círculos grandes con diferentes materiales (dedos, esponja, pincel). Enfatizar verbalmente el "cerrar el camino". Consolida el esquema de cierre.'},{i:'🏗️',t:'Construcción de Figuras',d:'Usar palitos de madera para construir figuras cerradas (cuadrados, triángulos, casas). La manipulación concreta precede a la representación gráfica.'},{i:'🧩',t:'Completar Figuras Incompletas',d:'Presentar figuras con un segmento faltante para que el niño las complete. Retroalimenta visualmente el concepto de cierre de forma de modo inmediato.'}]
+};
+
+function lvl(s){ return s<35?{l:'🌱 Explorador Inicial',c:'#3b82f6',bg:'#dbeafe',code:'inicial'}: s<68?{l:'🔨 Creador en Proceso',c:'#d97706',bg:'#fef3c7',code:'proceso'}: {l:'⭐ Maestro del Trazo',c:'#059669',bg:'#d1fae5',code:'logrado'}; }
+
+// ── Analysis & Report ──
+function doAnalysis(){
+  const nonErase=strokes.filter(s=>s.tool!=='eraser');
+  if(nonErase.length<2){alert('Realiza un dibujo antes de analizar (al menos 2 trazos).');return;}
+  const M=calcMetrics();
+  const name=document.getElementById('sName').value||'Estudiante';
+  const age=document.getElementById('sAge').value;
+  const grp=document.getElementById('sGroup').value;
+
+  document.getElementById('rStudentName').textContent=name+(age?' · '+age+' años':'')+(grp?' · '+grp:'');
+  document.getElementById('rDate').textContent=new Date().toLocaleDateString('es-CO',{year:'numeric',month:'long',day:'numeric'});
+
+  // Score cards
+  const sc=document.getElementById('scoreCards'); sc.innerHTML='';
+  INDS.forEach(ind=>{
+    const v=M[ind.k],lv=lvl(v);
+    const d=document.createElement('div');
+    d.style.cssText=`padding:12px 14px;border-radius:12px;background:${lv.bg};border:1.5px solid ${lv.c}`;
+    d.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px">${ind.e}</span><span style="font-weight:600;color:#374151;font-size:13px">${ind.n}</span></div><span style="background:${lv.c};color:white;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px">${lv.l}</span></div><div style="background:rgba(255,255,255,.55);border-radius:6px;height:7px;margin-bottom:5px"><div style="width:${v}%;height:100%;border-radius:6px;background:${lv.c};transition:width 1s ease"></div></div><div style="display:flex;justify-content:space-between;font-size:11px"><span style="color:${lv.c};font-weight:700">${v}%</span><span style="color:#9ca3af">Referencia: 68%+</span></div>`;
+    sc.appendChild(d);
+  });
+
+  // Radar
+  buildRadar(M);
+
+  // Summary
+  const avg=Math.round(Object.values(M).reduce((a,b)=>a+b,0)/5);
+  window.parent.postMessage({type:'ova_event',ovaId:3,action:'completed',metrics:M,studentName:name,studentAge:age,studentGroup:grp,score:avg},'*');
+  document.getElementById('rSummary').textContent=`Promedio general: ${avg}% · ${lvl(avg).l}`;
+
+  // Rubric
+  const rb=document.getElementById('rubricBody'); rb.innerHTML='';
+  INDS.forEach(ind=>{
+    const v=M[ind.k],lv=lvl(v);
+    const tr=document.createElement('tr'); tr.className='rrow';
+    tr.innerHTML=`<td style="padding:10px 12px;font-weight:600;color:#374151">${ind.e} ${ind.n}</td><td style="padding:10px 12px;text-align:center"><span style="background:${lv.c};color:white;font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px">${lv.l}</span></td><td style="padding:10px 12px;color:#4b5563;line-height:1.5">${ind.desc[lv.code]}</td><td style="padding:10px 12px;color:#6b7280">${ind.fort[lv.code]}</td>`;
+    rb.appendChild(tr);
+  });
+
+  // Scaffolding — 3 weakest indicators
+  const sorted=INDS.map(ind=>({ind,s:M[ind.k]})).sort((a,b)=>a.s-b.s);
+  const sb=document.getElementById('scaffoldBox'); sb.innerHTML='';
+  const palettes=[['#dbeafe','#3b82f6'],['#fef3c7','#d97706'],['#d1fae5','#059669']];
+  sorted.slice(0,3).forEach((item,i)=>{
+    const acts=SCAFF[item.ind.k]; const act=acts[0];
+    const [bg,bd]=palettes[i];
+    const d=document.createElement('div');
+    d.style.cssText=`padding:14px;border-radius:12px;background:${bg};border-left:4px solid ${bd}`;
+    d.innerHTML=`<div style="font-size:26px;margin-bottom:8px">${act.i}</div><h4 style="font-weight:700;color:#1f2937;font-size:13px;margin-bottom:6px">${act.t}</h4><p style="color:#4b5563;font-size:12px;line-height:1.55">${act.d}</p><p style="margin-top:10px;font-size:11px;font-weight:700;color:${bd}">Fortalece: ${item.ind.n} (${item.s}%)</p>`;
+    sb.appendChild(d);
+  });
+
+  document.getElementById('noReport').classList.add('hidden');
+  document.getElementById('reportBox').classList.remove('hidden');
+  nav('evaluacion');
+}
+
+// ── Radar Chart (SVG) ──
+function buildRadar(M){
+  const svg=document.getElementById('radar'); svg.innerHTML='';
+  const cx=150,cy=148,R=95,n=5;
+  const keys=['presion','espacio','cromatica','fluidez','cierre'];
+  const lbls=['Presión','Espacio','Cromática','Fluidez','Cierre'];
+  const emjs=['💪','🗺️','🎨','〰️','⭕'];
+  const ang=i=>Math.PI*2*i/n-Math.PI/2;
+  const pt=(i,r)=>({x:cx+Math.cos(ang(i))*r,y:cy+Math.sin(ang(i))*r});
+  const ns=s=>({ x:s,y:s });
+
+  const mk=(tag,attrs,parent)=>{ const el=document.createElementNS('http://www.w3.org/2000/svg',tag); Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v)); parent.appendChild(el); return el; };
+
+  // Grid
+  [25,50,75,100].forEach(p=>{
+    const pts=keys.map((_,i)=>pt(i,R*p/100));
+    mk('polygon',{points:pts.map(q=>`${q.x},${q.y}`).join(' '),fill:'none',stroke:'#e2e8f0','stroke-width':'1'},svg);
+    mk('text',{x:cx+3,y:cy-R*p/100+4,fill:'#94a3b8','font-size':'9'},svg).textContent=p+'%';
+  });
+
+  // Axes
+  keys.forEach((_,i)=>{ const p=pt(i,R); mk('line',{x1:cx,y1:cy,x2:p.x,y2:p.y,stroke:'#cbd5e1','stroke-width':'1'},svg); });
+
+  // Data
+  const dpts=keys.map((k,i)=>pt(i,R*M[k]/100));
+  mk('polygon',{points:dpts.map(p=>`${p.x},${p.y}`).join(' '),fill:'rgba(27,108,168,.22)',stroke:'#1b6ca8','stroke-width':'2.5'},svg);
+  dpts.forEach((p,i)=>{ mk('circle',{cx:p.x,cy:p.y,r:'5',fill:lvl(M[keys[i]]).c,stroke:'white','stroke-width':'2'},svg); });
+
+  // Labels
+  keys.forEach((k,i)=>{
+    const p=pt(i,R+24);
+    mk('text',{x:p.x,y:p.y-7,'text-anchor':'middle','font-size':'16'},svg).textContent=emjs[i];
+    mk('text',{x:p.x,y:p.y+9,'text-anchor':'middle','font-size':'9',fill:'#475569','font-weight':'600'},svg).textContent=lbls[i];
+  });
+}
+
+// Init defaults
+selPrompt('libre','✏️','Dibujo Libre');
+setTimeout(()=>{ if(document.getElementById('sec-actividad').classList.contains('on')) initCanvas(); },100);
+</script>
+</body>
+</html>

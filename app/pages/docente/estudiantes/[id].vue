@@ -9,14 +9,30 @@ const id = route.params.id as string
 const student = ref<any>(null)
 const sessions = ref<any[]>([])
 const loading = ref(true)
+const loadError = ref('')
+const ovaSessions = ref<any[]>([])
+
+const ovaInfo: Record<number, { title: string; emoji: string; color: string }> = {
+  1: { title: 'El Dibujo como Tecnología', emoji: '🎨', color: '#7c3aed' },
+  2: { title: 'Laboratorio del Dibujo Infantil', emoji: '🧪', color: '#db2877' },
+  3: { title: 'OVA Grafomotricidad Completa', emoji: '🖊️', color: '#1b6ca8' },
+}
 
 onMounted(async () => {
   try {
-    const data = await $fetch<{ student: any; sessions: any[] }>(`/api/students/${id}`, {
-      headers: { authorization: `Bearer ${auth.token}` }
-    })
+    const [data, ovaData] = await Promise.all([
+      $fetch<{ student: any; sessions: any[] }>(`/api/students/${id}`, {
+        headers: { authorization: `Bearer ${auth.token}` }
+      }),
+      $fetch<{ sessions: any[] }>(`/api/ovas/student-results?studentId=${id}`, {
+        headers: { authorization: `Bearer ${auth.token}` }
+      }).catch(() => ({ sessions: [] }))
+    ])
     student.value = data.student
     sessions.value = data.sessions
+    ovaSessions.value = ovaData.sessions
+  } catch (e: any) {
+    loadError.value = e.data?.message ?? 'No se pudo cargar el perfil del estudiante'
   } finally {
     loading.value = false
   }
@@ -45,6 +61,13 @@ const avgMetrics = computed(() => {
     </div>
 
     <div v-if="loading" class="p-8 text-center text-gray-400">Cargando perfil...</div>
+    <div v-else-if="loadError" class="container mx-auto px-4 py-8 max-w-4xl">
+      <div class="bg-red-50 border border-red-200 rounded-xl p-6 text-red-700 text-center">
+        <p class="text-2xl mb-2">⚠️</p>
+        <p class="font-bold">{{ loadError }}</p>
+        <NuxtLink to="/docente/estudiantes" class="mt-3 inline-block text-red-600 font-bold hover:underline">← Volver a estudiantes</NuxtLink>
+      </div>
+    </div>
 
     <div v-else-if="student" class="container mx-auto px-4 py-5 max-w-4xl">
       <!-- Header estudiante -->
@@ -64,13 +87,13 @@ const avgMetrics = computed(() => {
         </div>
       </div>
 
-      <!-- Radar promedio + última sesión -->
-      <div v-if="avgMetrics" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+      <!-- Radar última sesión + reporte IA -->
+      <div v-if="lastSession" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
         <div class="bg-white rounded-2xl p-4 shadow-sm">
-          <p class="font-bold text-gray-700 text-sm mb-1">Promedio General</p>
-          <ReportsRadarChart :metrics="avgMetrics as any" />
+          <p class="font-bold text-gray-700 text-sm mb-1">Última sesión</p>
+          <ReportsRadarChart :metrics="lastSession.metrics" />
         </div>
-        <div v-if="lastSession?.aiReport" class="bg-purple-50 rounded-2xl p-4">
+        <div v-if="lastSession.aiReport" class="bg-purple-50 rounded-2xl p-4">
           <p class="font-bold text-purple-800 text-sm mb-2">Último Reporte IA</p>
           <p class="text-xs text-purple-600 font-bold mb-1">{{ lastSession.aiReport.etapa_lowenfeld }}</p>
           <p class="text-xs text-gray-600 leading-relaxed">{{ lastSession.aiReport.resumen_ejecutivo }}</p>
@@ -81,6 +104,46 @@ const avgMetrics = computed(() => {
                 {{ ['L','M','X','J','V'][i] }}: {{ act }}
               </li>
             </ol>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resultados de OVAs -->
+      <div v-if="ovaSessions.length" class="bg-white rounded-2xl shadow-sm overflow-hidden mb-5">
+        <div class="p-4 border-b border-gray-100 flex items-center gap-2">
+          <h3 class="font-black text-gray-800">📚 Resultados de OVAs</h3>
+          <span class="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full font-bold">
+            {{ ovaSessions.length }} actividades
+          </span>
+        </div>
+        <div class="divide-y divide-gray-100">
+          <div v-for="os in ovaSessions" :key="os._id" class="p-4 flex items-start gap-3">
+            <div class="w-8 h-8 rounded-full flex items-center justify-center text-base flex-shrink-0"
+              :style="{ background: ovaInfo[os.ovaId]?.color + '20' }">
+              {{ ovaInfo[os.ovaId]?.emoji }}
+            </div>
+            <div class="flex-1">
+              <div class="flex items-center gap-2 mb-0.5">
+                <p class="text-sm font-black" :style="{ color: ovaInfo[os.ovaId]?.color }">
+                  {{ ovaInfo[os.ovaId]?.title }}
+                </p>
+                <span class="text-xs font-bold px-2 py-0.5 rounded-full"
+                  :style="{ background: ovaInfo[os.ovaId]?.color + '20', color: ovaInfo[os.ovaId]?.color }">
+                  {{ os.action === 'completed' ? '✅ Completado' : `Quiz ${os.quizLevel ?? ''}` }}
+                </span>
+              </div>
+              <div class="flex items-center gap-3 text-xs text-gray-400">
+                <span>{{ new Date(os.createdAt).toLocaleDateString('es-CO') }}</span>
+                <span v-if="os.score != null">Puntaje: <strong class="text-gray-600">{{ os.score }}%</strong></span>
+                <span v-if="os.points != null">Puntos: <strong class="text-gray-600">{{ os.points }}</strong></span>
+              </div>
+              <div v-if="os.metrics" class="flex gap-2 mt-1">
+                <span v-for="(val, key) in os.metrics" :key="key"
+                  class="text-xs px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 capitalize font-bold">
+                  {{ key.slice(0, 4) }}: {{ val }}%
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </div>

@@ -10,6 +10,9 @@ export default defineNuxtConfig({
       apiBase: '/api'
     }
   },
-  devtools: { enabled: true },
-  compatibilityDate: '2025-01-01'
+  devtools: { enabled: false },
+  compatibilityDate: '2025-01-01',
+  nitro: {
+    preset: 'vercel'
+  }
 })

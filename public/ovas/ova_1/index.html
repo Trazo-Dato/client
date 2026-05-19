@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OVA – El Dibujo como Tecnología</title>
+<link rel="stylesheet" href="tailwind.min.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Nunito',sans-serif;background:#FFF9F0;overflow-x:hidden}
+  .screen{display:none;min-height:100vh;width:100%}
+  .screen.active{display:flex;flex-direction:column}
+  .nav-btn{transition:all .2s;cursor:pointer}
+  .nav-btn:hover{transform:scale(1.05)}
+  .nav-btn.current{outline:3px solid #fff;outline-offset:2px}
+  canvas{touch-action:none;cursor:crosshair}
+  .color-dot{width:44px;height:44px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:all .2s;flex-shrink:0}
+  .color-dot.active{border-color:#1e1e1e;transform:scale(1.2)}
+  .tool-btn{padding:10px 18px;border-radius:999px;border:2px solid transparent;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700;font-size:14px;transition:all .2s}
+  .tool-btn:hover{transform:scale(1.05)}
+  .tool-btn.active{border-color:#1e1e1e}
+  .activity-card{border-radius:24px;padding:20px;cursor:pointer;transition:all .25s;border:3px solid transparent}
+  .activity-card:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+  .activity-card.done{border-color:#22c55e}
+  .badge{display:inline-block;padding:4px 14px;border-radius:999px;font-size:13px;font-weight:700}
+  .star-anim{animation:starPop .4s ease}
+  @keyframes starPop{0%{transform:scale(0) rotate(-20deg)}70%{transform:scale(1.3) rotate(10deg)}100%{transform:scale(1) rotate(0deg)}}
+  .msg-bubble{border-radius:20px;padding:14px 18px;font-size:15px;font-weight:600;transition:all .3s;max-width:320px}
+  .progress-bar{height:18px;border-radius:999px;background:#e5e7eb;overflow:hidden}
+  .progress-fill{height:100%;border-radius:999px;transition:width .5s ease;background:linear-gradient(90deg,#f472b6,#fb923c)}
+  .section-card{border-radius:28px;padding:24px;margin-bottom:16px}
+  .eval-canvas{border-radius:20px;border:3px dashed #d1d5db;cursor:crosshair;touch-action:none}
+  .feedback-msg{border-radius:20px;padding:16px;font-size:16px;font-weight:700;text-align:center;margin-top:12px}
+  .tab-pill{padding:10px 22px;border-radius:999px;cursor:pointer;font-weight:700;font-size:14px;transition:all .2s}
+  .tab-pill.active{background:#7c3aed;color:#fff}
+  .tab-pill:not(.active){background:#ede9fe;color:#7c3aed}
+  .tab-pill:hover:not(.active){background:#ddd6fe}
+  .confetti-piece{position:fixed;width:10px;height:10px;border-radius:2px;pointer-events:none;animation:fall 1.8s ease forwards}
+  @keyframes fall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+  .card-hover{transition:transform .2s,box-shadow .2s}
+  .card-hover:hover{transform:translateY(-3px);box-shadow:0 6px 20px rgba(0,0,0,.1)}
+  input[type=range]{-webkit-appearance:none;height:10px;border-radius:999px;outline:none;cursor:pointer}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;cursor:pointer;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+  .eraser-cursor{cursor:cell}
+</style>
+  <link rel="stylesheet" href="nunito.css">
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════ MENÚ NAV ═══ -->
+<nav style="position:fixed;top:0;left:0;right:0;z-index:100;background:linear-gradient(135deg,#7c3aed,#db2777);padding:10px 16px;display:flex;gap:8px;align-items:center;box-shadow:0 4px 16px rgba(0,0,0,.15)">
+  <span style="color:#fff;font-weight:900;font-size:18px;margin-right:8px">🎨</span>
+  <button class="nav-btn text-white text-sm font-bold px-4 py-2 rounded-full" style="background:rgba(255,255,255,.2)" onclick="goTo('s-concepts')" id="nav-concepts">📚 Conceptos</button>
+  <button class="nav-btn text-white text-sm font-bold px-4 py-2 rounded-full" style="background:rgba(255,255,255,.2)" onclick="goTo('s-canvas')" id="nav-canvas">🖌️ Laboratorio</button>
+  <button class="nav-btn text-white text-sm font-bold px-4 py-2 rounded-full" style="background:rgba(255,255,255,.2)" onclick="goTo('s-eval')" id="nav-eval">⭐ Evaluación</button>
+  <button class="nav-btn text-white text-sm font-bold px-4 py-2 rounded-full" style="background:rgba(255,255,255,.2)" onclick="goTo('s-about')" id="nav-about">ℹ️ Acerca de</button>
+</nav>
+
+<!-- ══════════════════════════════════ PANTALLA 1: CONCEPTOS ═══ -->
+<div id="s-concepts" class="screen active" style="padding-top:70px;background:linear-gradient(160deg,#fdf4ff 0%,#fff9f0 100%)">
+  <div style="max-width:860px;margin:0 auto;padding:24px 16px 40px">
+    <div style="text-align:center;margin-bottom:28px">
+      <div style="font-size:56px;margin-bottom:8px">🎨</div>
+      <h1 style="font-size:32px;font-weight:900;color:#7c3aed;line-height:1.2">El Dibujo es una Tecnología</h1>
+      <p style="font-size:18px;color:#6b7280;margin-top:8px;font-weight:600">¡Descubre cómo dibujar es tu superpoder!</p>
+    </div>
+
+    <!-- Tabs -->
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:24px">
+      <div class="tab-pill active" onclick="showTab('t-que')">¿Qué es dibujar?</div>
+      <div class="tab-pill" onclick="showTab('t-etapas')">Etapas del dibujo</div>
+      <div class="tab-pill" onclick="showTab('t-lowenfeld')">Lowenfeld</div>
+      <div class="tab-pill" onclick="showTab('t-tic')">TIC y Dibujo</div>
+    </div>
+
+    <!-- Tab: qué es -->
+    <div id="t-que" class="tab-content">
+      <div class="section-card card-hover" style="background:#fdf4ff;border:2px solid #ddd6fe">
+        <div style="font-size:40px;margin-bottom:10px">🖍️</div>
+        <h2 style="font-size:22px;font-weight:800;color:#7c3aed;margin-bottom:10px">¿Qué es el dibujo?</h2>
+        <p style="font-size:16px;color:#374151;line-height:1.8">El dibujo es una <strong style="color:#7c3aed">tecnología simbólica</strong>: una herramienta que los seres humanos inventaron para comunicar ideas, sentimientos y mensajes sin usar palabras. ¡Antes de que existiera la escritura, los niños y adultos dibujaban en las cavernas!</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-top:14px">
+        <div class="section-card card-hover" style="background:#fff7ed;border:2px solid #fed7aa;text-align:center">
+          <div style="font-size:36px">✋</div>
+          <h3 style="font-size:16px;font-weight:800;color:#ea580c;margin:8px 0 6px">Coordinación</h3>
+          <p style="font-size:14px;color:#78350f">Tu ojo y tu mano trabajan juntos cuando dibujas.</p>
+        </div>
+        <div class="section-card card-hover" style="background:#f0fdf4;border:2px solid #bbf7d0;text-align:center">
+          <div style="font-size:36px">🧠</div>
+          <h3 style="font-size:16px;font-weight:800;color:#16a34a;margin:8px 0 6px">Pensamiento</h3>
+          <p style="font-size:14px;color:#14532d">Dibujar activa tu cerebro y tu imaginación.</p>
+        </div>
+        <div class="section-card card-hover" style="background:#eff6ff;border:2px solid #bfdbfe;text-align:center">
+          <div style="font-size:36px">💬</div>
+          <h3 style="font-size:16px;font-weight:800;color:#2563eb;margin:8px 0 6px">Comunicación</h3>
+          <p style="font-size:14px;color:#1e3a8a">Puedes contar historias con líneas y colores.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: etapas -->
+    <div id="t-etapas" class="tab-content" style="display:none">
+      <h2 style="font-size:20px;font-weight:800;color:#7c3aed;margin-bottom:16px;text-align:center">Las etapas del dibujo infantil</h2>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="section-card card-hover" style="background:#fff7ed;border:2px solid #fed7aa;display:flex;gap:16px;align-items:center">
+          <div style="font-size:42px;flex-shrink:0">〰️</div>
+          <div>
+            <div class="badge" style="background:#fed7aa;color:#9a3412;margin-bottom:6px">2–4 años</div>
+            <h3 style="font-weight:800;color:#c2410c;font-size:17px">Garabateo Desordenado</h3>
+            <p style="font-size:14px;color:#7c2d12;line-height:1.7;margin-top:4px">Movimientos grandes sin control. El niño disfruta el movimiento, no el resultado. ¡Es como la música para los oídos!</p>
+          </div>
+        </div>
+        <div class="section-card card-hover" style="background:#fdf4ff;border:2px solid #e9d5ff;display:flex;gap:16px;align-items:center">
+          <div style="font-size:42px;flex-shrink:0">⭕</div>
+          <div>
+            <div class="badge" style="background:#e9d5ff;color:#6b21a8;margin-bottom:6px">3–5 años</div>
+            <h3 style="font-weight:800;color:#7c3aed;font-size:17px">Garabateo Controlado</h3>
+            <p style="font-size:14px;color:#4c1d95;line-height:1.7;margin-top:4px">El niño descubre que puede controlar sus trazos. Aparecen círculos, espirales y líneas repetidas intencionalmente.</p>
+          </div>
+        </div>
+        <div class="section-card card-hover" style="background:#f0fdf4;border:2px solid #bbf7d0;display:flex;gap:16px;align-items:center">
+          <div style="font-size:42px;flex-shrink:0">🌞</div>
+          <div>
+            <div class="badge" style="background:#bbf7d0;color:#14532d;margin-bottom:6px">4–7 años</div>
+            <h3 style="font-weight:800;color:#16a34a;font-size:17px">Etapa Preesquemática</h3>
+            <p style="font-size:14px;color:#14532d;line-height:1.7;margin-top:4px">¡Aquí estás tú! Dibujas figuras reconocibles: personas, casas, soles. Los colores son emocionales, no realistas.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: lowenfeld -->
+    <div id="t-lowenfeld" class="tab-content" style="display:none">
+      <div class="section-card" style="background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;text-align:center;margin-bottom:16px">
+        <div style="font-size:48px;margin-bottom:10px">👨‍🔬</div>
+        <h2 style="font-size:22px;font-weight:900;margin-bottom:8px">Viktor Lowenfeld</h2>
+        <p style="font-size:15px;opacity:.9;line-height:1.7">Psicólogo y educador austríaco (1903–1960). Estudió cómo los niños se expresan a través del arte y desarrolló una teoría mundial sobre el desarrollo creativo infantil.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
+        <div class="section-card card-hover" style="background:#fffbeb;border:2px solid #fde68a;text-align:center">
+          <div style="font-size:30px">💡</div>
+          <h3 style="font-weight:800;color:#b45309;font-size:15px;margin:8px 0 6px">Idea principal</h3>
+          <p style="font-size:13px;color:#78350f">El dibujo es desarrollo integral: cognitivo, emocional, social y motor.</p>
+        </div>
+        <div class="section-card card-hover" style="background:#f0f9ff;border:2px solid #bae6fd;text-align:center">
+          <div style="font-size:30px">🚫</div>
+          <h3 style="font-weight:800;color:#0369a1;font-size:15px;margin:8px 0 6px">Sin juicios</h3>
+          <p style="font-size:13px;color:#0c4a6e">Nunca se califica como "bonito" o "feo". Todo trazo tiene valor.</p>
+        </div>
+        <div class="section-card card-hover" style="background:#fdf4ff;border:2px solid #e9d5ff;text-align:center">
+          <div style="font-size:30px">🌱</div>
+          <h3 style="font-weight:800;color:#7c3aed;font-size:15px;margin:8px 0 6px">Evolución natural</h3>
+          <p style="font-size:13px;color:#4c1d95">Cada etapa surge naturalmente. No se fuerza ni acelera.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: TIC -->
+    <div id="t-tic" class="tab-content" style="display:none">
+      <div class="section-card" style="background:linear-gradient(135deg,#0ea5e9,#6366f1);color:#fff;margin-bottom:16px">
+        <div style="font-size:40px;margin-bottom:10px">💻</div>
+        <h2 style="font-size:20px;font-weight:900;margin-bottom:8px">Dibujo Digital y TIC</h2>
+        <p style="font-size:15px;opacity:.9;line-height:1.7">El MEN Colombia establece que las TIC en la primera infancia deben ser herramientas de exploración, no de evaluación punitiva. El lienzo digital es un <strong>sandbox seguro</strong> donde experimentar libremente.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
+        <div class="section-card card-hover" style="background:#f0fdf4;border:2px solid #86efac;text-align:center">
+          <div style="font-size:32px">🖱️</div>
+          <h3 style="font-weight:800;color:#15803d;font-size:15px;margin:8px 0">Coordinación digital</h3>
+          <p style="font-size:13px;color:#166534">Mover el cursor o el dedo en pantalla desarrolla las mismas habilidades que el lápiz.</p>
+        </div>
+        <div class="section-card card-hover" style="background:#fff7ed;border:2px solid #fed7aa;text-align:center">
+          <div style="font-size:32px">🔒</div>
+          <h3 style="font-weight:800;color:#c2410c;font-size:15px;margin:8px 0">Entorno seguro</h3>
+          <p style="font-size:13px;color:#9a3412">Sin errores permanentes: puedes borrar y empezar de nuevo sin miedo.</p>
+        </div>
+        <div class="section-card card-hover" style="background:#fdf4ff;border:2px solid #d8b4fe;text-align:center">
+          <div style="font-size:32px">📊</div>
+          <h3 style="font-weight:800;color:#7e22ce;font-size:15px;margin:8px 0">Panel docente</h3>
+          <p style="font-size:13px;color:#581c87">El docente observa patrones de desarrollo sin juzgar el resultado estético.</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:28px">
+      <button onclick="goTo('s-canvas')" style="background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;border:none;border-radius:999px;padding:16px 36px;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 4px 16px rgba(124,58,237,.4);transition:transform .2s" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">🖌️ ¡Vamos a Dibujar! →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ PANTALLA 2: CANVAS ═══ -->
+<div id="s-canvas" class="screen" style="padding-top:70px;background:linear-gradient(160deg,#fdf4ff 0%,#fff9f0 100%)">
+  <div style="max-width:1400px;width:95%;margin:0 auto;padding:16px;display:flex;flex-direction:column;height:calc(100vh - 70px)">
+    <div style="text-align:center;margin-bottom:12px">
+      <h1 style="font-size:26px;font-weight:900;color:#7c3aed">🖌️ Mi Laboratorio de Dibujo</h1>
+      <p style="font-size:14px;color:#9ca3af;font-weight:600">¡Dibuja libremente! Yo te digo qué patrones encuentro.</p>
+    </div>
+
+    <div style="display:flex;gap:14px;flex:1;min-height:0;min-height:580px">
+      <!-- Panel izquierdo: herramientas -->
+      <div style="width:190px;flex-shrink:0;display:flex;flex-direction:column;gap:12px;overflow-y:auto">
+        <!-- Colores emocionales -->
+        <div style="background:#fff;border-radius:20px;padding:14px;box-shadow:0 2px 12px rgba(0,0,0,.08)">
+          <p style="font-size:12px;font-weight:800;color:#6b7280;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px">Colores Emocionales</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
+            <div class="color-dot active" style="background:#ef4444" onclick="setColor('#ef4444',this)" title="Alegría"></div>
+            <div class="color-dot" style="background:#f97316" onclick="setColor('#f97316',this)" title="Energía"></div>
+            <div class="color-dot" style="background:#eab308" onclick="setColor('#eab308',this)" title="Felicidad"></div>
+            <div class="color-dot" style="background:#22c55e" onclick="setColor('#22c55e',this)" title="Calma"></div>
+            <div class="color-dot" style="background:#3b82f6" onclick="setColor('#3b82f6',this)" title="Tranquilo"></div>
+            <div class="color-dot" style="background:#8b5cf6" onclick="setColor('#8b5cf6',this)" title="Imaginación"></div>
+            <div class="color-dot" style="background:#ec4899" onclick="setColor('#ec4899',this)" title="Amor"></div>
+            <div class="color-dot" style="background:#06b6d4" onclick="setColor('#06b6d4',this)" title="Libertad"></div>
+            <div class="color-dot" style="background:#84cc16" onclick="setColor('#84cc16',this)" title="Naturaleza"></div>
+            <div class="color-dot" style="background:#f43f5e" onclick="setColor('#f43f5e',this)" title="Pasión"></div>
+            <div class="color-dot" style="background:#7c3aed" onclick="setColor('#7c3aed',this)" title="Misterio"></div>
+            <div class="color-dot" style="background:#1e293b" onclick="setColor('#1e293b',this)" title="Oscuro"></div>
+          </div>
+          <!-- Color personalizado -->
+          <div style="margin-top:10px;text-align:center">
+            <label style="font-size:11px;color:#9ca3af;font-weight:700">Mi color</label><br>
+            <input type="color" id="customColor" value="#ef4444" onchange="setColorCustom(this.value)" style="width:44px;height:44px;border-radius:50%;border:3px solid #e5e7eb;cursor:pointer;padding:2px;margin-top:4px">
+          </div>
+        </div>
+
+        <!-- Grosor -->
+        <div style="background:#fff;border-radius:20px;padding:14px;box-shadow:0 2px 12px rgba(0,0,0,.08)">
+          <p style="font-size:12px;font-weight:800;color:#6b7280;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">Grosor</p>
+          <input type="range" id="brushSize" min="3" max="50" value="8" style="width:100%;accent-color:#7c3aed" oninput="updateBrush()">
+          <div style="display:flex;justify-content:space-between;margin-top:6px;align-items:center">
+            <span style="font-size:11px;color:#9ca3af">Fino</span>
+            <div id="brushPreview" style="border-radius:50%;background:#ef4444;width:16px;height:16px;transition:all .2s"></div>
+            <span style="font-size:11px;color:#9ca3af">Grueso</span>
+          </div>
+        </div>
+
+        <!-- Textura/modo -->
+        <div style="background:#fff;border-radius:20px;padding:14px;box-shadow:0 2px 12px rgba(0,0,0,.08)">
+          <p style="font-size:12px;font-weight:800;color:#6b7280;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">Textura</p>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <button class="tool-btn active" id="tb-normal" onclick="setTexture('normal',this)" style="background:#f3e8ff;color:#7c3aed">Liso</button>
+            <button class="tool-btn" id="tb-spray" onclick="setTexture('spray',this)" style="background:#fff7ed;color:#ea580c">Spray ✨</button>
+            <button class="tool-btn" id="tb-chalk" onclick="setTexture('chalk',this)" style="background:#f0fdf4;color:#16a34a">Tiza 🖍️</button>
+          </div>
+        </div>
+
+        <!-- Acciones -->
+        <div style="background:#fff;border-radius:20px;padding:14px;box-shadow:0 2px 12px rgba(0,0,0,.08)">
+          <p style="font-size:12px;font-weight:800;color:#6b7280;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">Acciones</p>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <button class="tool-btn" id="tb-eraser" onclick="toggleEraser(this)" style="background:#fef2f2;color:#dc2626">Borrador 🧹</button>
+            <button class="tool-btn" onclick="undoLast()" style="background:#eff6ff;color:#2563eb">Deshacer ↩️</button>
+            <button class="tool-btn" onclick="clearCanvas()" style="background:#fef9c3;color:#ca8a04">Limpiar 🗑️</button>
+            <button class="tool-btn" onclick="saveDrawing()" style="background:#f0fdf4;color:#16a34a">Guardar 💾</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Canvas central -->
+      <div style="flex:1;display:flex;flex-direction:column;gap:10px;min-width:0">
+        <div id="canvasWrap" style="position:relative;flex:1;min-height:400px;background:#fff;border-radius:24px;box-shadow:0 4px 20px rgba(0,0,0,.1);overflow:hidden;">
+          <canvas id="mainCanvas" style="position:absolute;top:0;left:0;border-radius:24px"></canvas>
+        </div>
+        <!-- Mensaje de feedback -->
+        <div id="feedbackBox" class="msg-bubble" style="background:#f3e8ff;color:#7c3aed;opacity:0;transition:opacity .4s;align-self:flex-start">
+          ¡Empieza a dibujar y te doy una sorpresa! 🌟
+        </div>
+      </div>
+
+      <!-- Panel docente -->
+      <div style="width:190px;flex-shrink:0;display:flex;flex-direction:column;gap:12px">
+        <div style="background:linear-gradient(135deg,#1e1b4b,#312e81);border-radius:20px;padding:14px;color:#fff">
+          <p style="font-size:12px;font-weight:800;color:#a5b4fc;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px">👩‍🏫 Panel Docente</p>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div>
+              <p style="font-size:11px;color:#c7d2fe;font-weight:600">Trazos totales</p>
+              <p id="stat-strokes" style="font-size:22px;font-weight:900;color:#fff">0</p>
+            </div>
+            <div>
+              <p style="font-size:11px;color:#c7d2fe;font-weight:600">Figuras cerradas</p>
+              <p id="stat-closed" style="font-size:22px;font-weight:900;color:#a78bfa">0</p>
+            </div>
+            <div>
+              <p style="font-size:11px;color:#c7d2fe;font-weight:600">Colores usados</p>
+              <p id="stat-colors" style="font-size:22px;font-weight:900;color:#f9a8d4">0</p>
+            </div>
+            <div>
+              <p style="font-size:11px;color:#c7d2fe;font-weight:600">Cambios tamaño</p>
+              <p id="stat-size" style="font-size:22px;font-weight:900;color:#6ee7b7">0</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Indicador de desarrollo -->
+        <div style="background:#fff;border-radius:20px;padding:14px;box-shadow:0 2px 12px rgba(0,0,0,.08)">
+          <p style="font-size:12px;font-weight:800;color:#6b7280;margin-bottom:10px">🔬 Etapa Detectada</p>
+          <div id="stageIndicator" style="background:#f3e8ff;border-radius:12px;padding:10px;text-align:center">
+            <div style="font-size:24px">🌱</div>
+            <p style="font-size:13px;font-weight:800;color:#7c3aed;margin-top:4px">Explorando...</p>
+          </div>
+        </div>
+
+        <!-- Historial de colores -->
+        <div style="background:#fff;border-radius:20px;padding:14px;box-shadow:0 2px 12px rgba(0,0,0,.08)">
+          <p style="font-size:12px;font-weight:800;color:#6b7280;margin-bottom:8px">🎨 Paleta usada</p>
+          <div id="usedColors" style="display:flex;flex-wrap:wrap;gap:6px;min-height:30px"></div>
+        </div>
+
+        <!-- Guardar/Log -->
+        <div style="background:#fff;border-radius:20px;padding:14px;box-shadow:0 2px 12px rgba(0,0,0,.08)">
+          <p style="font-size:12px;font-weight:800;color:#6b7280;margin-bottom:8px">📝 Registro</p>
+          <div id="docLog" style="font-size:11px;color:#6b7280;max-height:100px;overflow-y:auto;line-height:1.8"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ PANTALLA 3: EVALUACIÓN ═══ -->
+<div id="s-eval" class="screen" style="padding-top:70px;background:linear-gradient(160deg,#fff9f0 0%,#f0fdf4 100%)">
+  <div style="max-width:860px;margin:0 auto;padding:16px 16px 40px">
+    <div style="text-align:center;margin-bottom:24px">
+      <div style="font-size:48px">⭐</div>
+      <h1 style="font-size:28px;font-weight:900;color:#db2777;margin-top:8px">¡Misiones de Dibujo!</h1>
+      <p style="font-size:15px;color:#6b7280;font-weight:600;margin-top:6px">Completa cada actividad y gana tu estrella ✨</p>
+    </div>
+
+    <!-- Progreso general -->
+    <div style="background:#fff;border-radius:20px;padding:16px;margin-bottom:20px;box-shadow:0 2px 12px rgba(0,0,0,.08)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span style="font-size:14px;font-weight:800;color:#374151">Tu progreso</span>
+        <span id="progressText" style="font-size:14px;font-weight:800;color:#7c3aed">0 / 4 actividades</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+
+    <!-- Actividades -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:20px">
+      <!-- Act 1 -->
+      <div class="activity-card" id="act1" style="background:#fff7ed;border:2px solid #fed7aa" onclick="startActivity(1)">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div style="font-size:36px">〰️</div>
+          <span id="star1" style="font-size:28px;opacity:.3">⭐</span>
+        </div>
+        <h3 style="font-weight:900;color:#c2410c;font-size:17px;margin:10px 0 6px">Misión 1: ¡Líneas Locas!</h3>
+        <p style="font-size:13px;color:#78350f;line-height:1.6">Dibuja al menos <strong>5 líneas diferentes</strong>: curvas, rectas, zigzag. ¡Explora tu mano!</p>
+        <div style="margin-top:12px">
+          <span class="badge" style="background:#fed7aa;color:#9a3412">Garabateo controlado</span>
+        </div>
+      </div>
+
+      <!-- Act 2 -->
+      <div class="activity-card" id="act2" style="background:#fdf4ff;border:2px solid #e9d5ff" onclick="startActivity(2)">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div style="font-size:36px">⭕</div>
+          <span id="star2" style="font-size:28px;opacity:.3">⭐</span>
+        </div>
+        <h3 style="font-weight:900;color:#7c3aed;font-size:17px;margin:10px 0 6px">Misión 2: ¡Círculos Mágicos!</h3>
+        <p style="font-size:13px;color:#4c1d95;line-height:1.6">Dibuja <strong>3 círculos o formas cerradas</strong>. Pueden ser grandes, pequeños, ¡como tú quieras!</p>
+        <div style="margin-top:12px">
+          <span class="badge" style="background:#e9d5ff;color:#6b21a8">Figuras cerradas</span>
+        </div>
+      </div>
+
+      <!-- Act 3 -->
+      <div class="activity-card" id="act3" style="background:#f0fdf4;border:2px solid #bbf7d0" onclick="startActivity(3)">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div style="font-size:36px">🌈</div>
+          <span id="star3" style="font-size:28px;opacity:.3">⭐</span>
+        </div>
+        <h3 style="font-weight:900;color:#16a34a;font-size:17px;margin:10px 0 6px">Misión 3: Arcoíris Feliz</h3>
+        <p style="font-size:13px;color:#14532d;line-height:1.6">Usa <strong>4 colores diferentes</strong> en un mismo dibujo. ¡El color es tu voz!</p>
+        <div style="margin-top:12px">
+          <span class="badge" style="background:#bbf7d0;color:#14532d">Paleta emocional</span>
+        </div>
+      </div>
+
+      <!-- Act 4 -->
+      <div class="activity-card" id="act4" style="background:#eff6ff;border:2px solid #bfdbfe" onclick="startActivity(4)">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div style="font-size:36px">🏠</div>
+          <span id="star4" style="font-size:28px;opacity:.3">⭐</span>
+        </div>
+        <h3 style="font-weight:900;color:#2563eb;font-size:17px;margin:10px 0 6px">Misión 4: ¡Mi Figura!</h3>
+        <p style="font-size:13px;color:#1e3a8a;line-height:1.6">Dibuja <strong>una figura que reconozcas</strong>: una persona, un sol, una casa. ¡Tú decides!</p>
+        <div style="margin-top:12px">
+          <span class="badge" style="background:#bfdbfe;color:#1e40af">Preesquemático</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mini canvas de evaluación -->
+    <div id="evalPanel" style="display:none;background:#fff;border-radius:24px;padding:20px;box-shadow:0 4px 20px rgba(0,0,0,.1)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <h3 id="evalTitle" style="font-size:18px;font-weight:900;color:#374151"></h3>
+        <button onclick="closeEval()" style="background:#fef2f2;border:none;border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:700;color:#dc2626;font-size:13px">✕ Cerrar</button>
+      </div>
+      <p id="evalInstr" style="font-size:14px;color:#6b7280;margin-bottom:14px;font-weight:600"></p>
+      <div style="display:flex;gap:14px;flex-wrap:wrap">
+        <div style="flex:1;min-width:280px">
+          <canvas id="evalCanvas" class="eval-canvas" width="400" height="280" style="width:100%;display:block"></canvas>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+            <button onclick="clearEvalCanvas()" style="background:#fef9c3;border:none;border-radius:999px;padding:8px 16px;cursor:pointer;font-weight:700;color:#ca8a04;font-size:13px">🗑️ Limpiar</button>
+            <button onclick="checkActivity()" style="background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;border:none;border-radius:999px;padding:8px 20px;cursor:pointer;font-weight:800;font-size:13px">✅ ¡Listo!</button>
+          </div>
+        </div>
+        <div style="width:200px">
+          <div id="evalFeedback" class="feedback-msg" style="background:#f3e8ff;color:#7c3aed;min-height:60px">¡Dibuja y luego presiona Listo! 🎨</div>
+          <!-- Mini colores para eval -->
+          <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px">
+            <div style="width:30px;height:30px;border-radius:50%;background:#ef4444;cursor:pointer;border:2px solid transparent" onclick="setEvalColor('#ef4444',this)" class="eval-color active-eval"></div>
+            <div style="width:30px;height:30px;border-radius:50%;background:#3b82f6;cursor:pointer;border:2px solid transparent" onclick="setEvalColor('#3b82f6',this)" class="eval-color"></div>
+            <div style="width:30px;height:30px;border-radius:50%;background:#22c55e;cursor:pointer;border:2px solid transparent" onclick="setEvalColor('#22c55e',this)" class="eval-color"></div>
+            <div style="width:30px;height:30px;border-radius:50%;background:#eab308;cursor:pointer;border:2px solid transparent" onclick="setEvalColor('#eab308',this)" class="eval-color"></div>
+            <div style="width:30px;height:30px;border-radius:50%;background:#8b5cf6;cursor:pointer;border:2px solid transparent" onclick="setEvalColor('#8b5cf6',this)" class="eval-color"></div>
+            <div style="width:30px;height:30px;border-radius:50%;background:#ec4899;cursor:pointer;border:2px solid transparent" onclick="setEvalColor('#ec4899',this)" class="eval-color"></div>
+            <div style="width:30px;height:30px;border-radius:50%;background:#1e293b;cursor:pointer;border:2px solid transparent" onclick="setEvalColor('#1e293b',this)" class="eval-color"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Celebración -->
+    <div id="celebracion" style="display:none;background:linear-gradient(135deg,#7c3aed,#db2777);border-radius:24px;padding:28px;text-align:center;color:#fff;margin-top:20px">
+      <div style="font-size:56px;margin-bottom:10px">🏆</div>
+      <h2 style="font-size:24px;font-weight:900;margin-bottom:8px">¡Eres un Artista Digital!</h2>
+      <p style="font-size:16px;opacity:.9">Completaste todas las misiones. ¡Tu creatividad no tiene límites!</p>
+      <div style="display:flex;justify-content:center;gap:8px;margin-top:14px;font-size:32px">⭐⭐⭐⭐</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════ PANTALLA 4: ACERCA DE ═══ -->
+<div id="s-about" class="screen" style="padding-top:70px;background:linear-gradient(160deg,#1e1b4b 0%,#312e81 50%,#4c1d95 100%)">
+  <div style="max-width:720px;margin:0 auto;padding:32px 16px 60px">
+
+    <div style="text-align:center;margin-bottom:32px">
+      <div style="font-size:60px;margin-bottom:12px">🎓</div>
+      <h1 style="font-size:28px;font-weight:900;color:#fff;line-height:1.3">Maestría en<br>Innovación Educativa</h1>
+      <div style="width:60px;height:4px;background:linear-gradient(90deg,#a78bfa,#f9a8d4);border-radius:2px;margin:14px auto"></div>
+    </div>
+
+    <!-- Autores -->
+    <h2 style="font-size:16px;font-weight:800;color:#c4b5fd;text-transform:uppercase;letter-spacing:1px;text-align:center;margin-bottom:18px">Autores</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:28px">
+      <div class="card-hover" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:20px;text-align:center">
+        <div style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#f9a8d4,#ec4899);display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 12px">👩</div>
+        <h3 style="color:#fff;font-weight:800;font-size:16px">Leina López</h3>
+        <p style="color:#c4b5fd;font-size:13px;margin-top:4px">Investigadora en<br>Desarrollo Infantil</p>
+      </div>
+      <div class="card-hover" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:20px;text-align:center">
+        <div style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#93c5fd,#3b82f6);display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 12px">👨</div>
+        <h3 style="color:#fff;font-weight:800;font-size:16px">Alexander Toscano</h3>
+        <p style="color:#c4b5fd;font-size:13px;margin-top:4px">Arquitecto de<br>Software Educativo</p>
+      </div>
+      <div class="card-hover" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:20px;text-align:center">
+        <div style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#6ee7b7,#10b981);display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 12px">👨‍💼</div>
+        <h3 style="color:#fff;font-weight:800;font-size:16px">Samir Rubio</h3>
+        <p style="color:#c4b5fd;font-size:13px;margin-top:4px">Especialista en<br>Grafomotricidad</p>
+      </div>
+    </div>
+
+    <!-- Fecha y contexto -->
+    <div style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:20px;text-align:center;margin-bottom:20px">
+      <p style="color:#a5b4fc;font-size:14px;font-weight:700">Mayo de 2026</p>
+      <p style="color:#e0e7ff;font-size:16px;font-weight:800;margin-top:4px">Colombia 🇨🇴</p>
+    </div>
+
+    <!-- Marco teórico -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:24px">
+      <div style="background:rgba(255,255,255,.07);border-radius:16px;padding:16px">
+        <div style="font-size:26px;margin-bottom:8px">📚</div>
+        <h4 style="color:#c4b5fd;font-size:13px;font-weight:800;margin-bottom:6px">Marco Teórico</h4>
+        <p style="color:#e0e7ff;font-size:12px;line-height:1.6">Etapas del dibujo de Viktor Lowenfeld · Desarrollo grafomotor · Lineamientos MEN Colombia para TIC en primera infancia</p>
+      </div>
+      <div style="background:rgba(255,255,255,.07);border-radius:16px;padding:16px">
+        <div style="font-size:26px;margin-bottom:8px">🛠️</div>
+        <h4 style="color:#c4b5fd;font-size:13px;font-weight:800;margin-bottom:6px">Tecnologías</h4>
+        <p style="color:#e0e7ff;font-size:12px;line-height:1.6">HTML5 Canvas API · Tailwind CSS · JavaScript Vanilla · Análisis heurístico de patrones gráficos</p>
+      </div>
+      <div style="background:rgba(255,255,255,.07);border-radius:16px;padding:16px">
+        <div style="font-size:26px;margin-bottom:8px">🎯</div>
+        <h4 style="color:#c4b5fd;font-size:13px;font-weight:800;margin-bottom:6px">Objetivo</h4>
+        <p style="color:#e0e7ff;font-size:12px;line-height:1.6">OVA para niños de transición (4-6 años) · Área: Tecnología e Informática · Entorno sandbox sin punición</p>
+      </div>
+    </div>
+
+    <!-- Cita -->
+    <div style="background:rgba(167,139,250,.15);border-left:4px solid #a78bfa;border-radius:0 16px 16px 0;padding:16px 20px;margin-bottom:20px">
+      <p style="color:#e9d5ff;font-size:15px;font-style:italic;line-height:1.8">"El arte no es lo que ves, sino lo que haces que los demás vean."</p>
+      <p style="color:#a78bfa;font-size:13px;font-weight:700;margin-top:6px">— Edgar Degas</p>
+    </div>
+
+    <div style="text-align:center">
+      <p style="color:#6b7280;font-size:13px">Desarrollado con ❤️ para la educación inicial colombiana</p>
+      <button onclick="goTo('s-concepts')" style="margin-top:16px;background:rgba(255,255,255,.1);color:#e0e7ff;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:12px 28px;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s" onmouseover="this.style.background='rgba(255,255,255,.2)'" onmouseout="this.style.background='rgba(255,255,255,.1)'">← Volver al inicio</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════ NAVEGACIÓN ══════════════════════
+const screens=['s-concepts','s-canvas','s-eval','s-about'];
+const navIds=['nav-concepts','nav-canvas','nav-eval','nav-about'];
+function goTo(id){
+  screens.forEach(s=>document.getElementById(s).classList.remove('active'));
+  navIds.forEach(n=>document.getElementById(n).classList.remove('current'));
+  document.getElementById(id).classList.add('active');
+  const idx=screens.indexOf(id);
+  if(idx>=0)document.getElementById(navIds[idx]).classList.add('current');
+  if(id==='s-canvas')initCanvas();
+  window.scrollTo(0,0);
+}
+
+// ══════════════════════ TABS CONCEPTOS ══════════════════
+function showTab(id){
+  document.querySelectorAll('.tab-content').forEach(t=>t.style.display='none');
+  document.querySelectorAll('.tab-pill').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).style.display='block';
+  event.target.classList.add('active');
+}
+
+// ══════════════════════ CANVAS PRINCIPAL ══════════════════
+let mc,mctx,painting=false,currentColor='#ef4444',brushSz=8,texture='normal',erasing=false;
+let strokes=0,closedForms=0,usedColorSet=new Set(),sizeChanges=0,lastSize=8;
+let undoStack=[];
+let points=[];
+const feedbackMessages=[
+  ['⭕ ¡Encontré una forma cerrada! ¡Genial!','#7c3aed','#fdf4ff'],
+  ['〰️ ¡Qué línea tan bonita!','#2563eb','#eff6ff'],
+  ['🎨 ¡Te gusta explorar los colores!','#db2777','#fdf2f8'],
+  ['✨ ¡Tu trazo tiene mucha energía!','#ea580c','#fff7ed'],
+  ['🌟 ¡Cada trazo tuyo es especial!','#16a34a','#f0fdf4'],
+  ['💪 ¡Tu mano controla muy bien el dibujo!','#7c3aed','#fdf4ff'],
+  ['🚀 ¡Qué imaginación tan grande!','#0891b2','#ecfeff'],
+  ['🌈 ¡Los colores que eliges hablan por ti!','#db2777','#fdf2f8'],
+];
+let feedbackTimer=null, msgIndex=0;
+
+let canvasReady=false;
+function initCanvas(){
+  mc=document.getElementById('mainCanvas');
+  if(canvasReady)return;
+  canvasReady=true;
+  const wrap=document.getElementById('canvasWrap');
+  mc.width=wrap.offsetWidth;
+  mc.height=wrap.offsetHeight;
+  mctx=mc.getContext('2d');
+  mctx.lineCap='round';mctx.lineJoin='round';
+  if(undoStack.length===0)pushUndo();
+  mc.addEventListener('mousedown',startDraw);
+  mc.addEventListener('mousemove',draw);
+  mc.addEventListener('mouseup',endDraw);
+  mc.addEventListener('mouseleave',endDraw);
+  mc.addEventListener('touchstart',e=>{e.preventDefault();const t=e.touches[0];const r=mc.getBoundingClientRect();startDraw({offsetX:t.clientX-r.left,offsetY:t.clientY-r.top})},{passive:false});
+  mc.addEventListener('touchmove',e=>{e.preventDefault();const t=e.touches[0];const r=mc.getBoundingClientRect();draw({offsetX:t.clientX-r.left,offsetY:t.clientY-r.top})},{passive:false});
+  mc.addEventListener('touchend',endDraw,{passive:false});
+}
+
+function pushUndo(){
+  if(!mctx)return;
+  if(undoStack.length>20)undoStack.shift();
+  undoStack.push(mc.toDataURL());
+}
+
+function undoLast(){
+  if(undoStack.length>1){
+    undoStack.pop();
+    const img=new Image();
+    img.onload=()=>{mctx.clearRect(0,0,mc.width,mc.height);mctx.drawImage(img,0,0)};
+    img.src=undoStack[undoStack.length-1];
+  }else if(undoStack.length===1){
+    mctx.clearRect(0,0,mc.width,mc.height);
+  }
+}
+
+function startDraw(e){
+  painting=true;
+  points=[];
+  points.push({x:e.offsetX,y:e.offsetY});
+  pushUndo();
+  mctx.beginPath();
+  mctx.moveTo(e.offsetX,e.offsetY);
+  if(!erasing){
+    mctx.strokeStyle=currentColor;
+    mctx.lineWidth=brushSz;
+    usedColorSet.add(currentColor);
+    updateColorPanel();
+  }else{
+    mctx.strokeStyle='#ffffff';
+    mctx.lineWidth=brushSz*2;
+  }
+}
+
+function draw(e){
+  if(!painting)return;
+  points.push({x:e.offsetX,y:e.offsetY});
+  if(texture==='spray'&&!erasing){
+    for(let i=0;i<8;i++){
+      const ox=(Math.random()-.5)*brushSz*2;
+      const oy=(Math.random()-.5)*brushSz*2;
+      mctx.fillStyle=currentColor;
+      mctx.beginPath();
+      mctx.arc(e.offsetX+ox,e.offsetY+oy,Math.random()*2+1,0,Math.PI*2);
+      mctx.fill();
+    }
+  } else if(texture==='chalk'&&!erasing){
+    mctx.globalAlpha=0.4+Math.random()*0.3;
+    mctx.strokeStyle=currentColor;
+    mctx.lineWidth=brushSz+Math.random()*4;
+    mctx.lineTo(e.offsetX,e.offsetY);
+    mctx.stroke();
+    mctx.globalAlpha=1;
+    mctx.beginPath();
+    mctx.moveTo(e.offsetX,e.offsetY);
+  } else {
+    mctx.lineTo(e.offsetX,e.offsetY);
+    mctx.stroke();
+  }
+}
+
+function endDraw(){
+  if(!painting)return;
+  painting=false;
+  strokes++;
+  document.getElementById('stat-strokes').textContent=strokes;
+  if(isClosedForm(points))closedForms++;
+  document.getElementById('stat-closed').textContent=closedForms;
+  document.getElementById('stat-colors').textContent=usedColorSet.size;
+  updateStageIndicator();
+  showFeedback();
+  addDocLog();
+}
+
+function isClosedForm(pts){
+  if(pts.length<20)return false;
+  const s=pts[0],e2=pts[pts.length-1];
+  const d=Math.hypot(e2.x-s.x,e2.y-s.y);
+  const len=pts.reduce((a,_,i)=>i?a+Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y):a,0);
+  return d<len*.25&&len>80;
+}
+
+function setColor(c,el){
+  currentColor=c;
+  erasing=false;
+  document.querySelectorAll('.color-dot').forEach(d=>d.classList.remove('active'));
+  el&&el.classList.add('active');
+  document.getElementById('brushPreview').style.background=c;
+  document.getElementById('tb-eraser').classList.remove('active');
+  if(mctx){mctx.strokeStyle=c;}
+}
+function setColorCustom(c){
+  currentColor=c;erasing=false;
+  document.getElementById('brushPreview').style.background=c;
+  document.querySelectorAll('.color-dot').forEach(d=>d.classList.remove('active'));
+  if(mctx)mctx.strokeStyle=c;
+}
+
+function updateBrush(){
+  const v=parseInt(document.getElementById('brushSize').value);
+  if(v!==lastSize){sizeChanges++;lastSize=v;document.getElementById('stat-size').textContent=sizeChanges;}
+  brushSz=v;
+  document.getElementById('brushPreview').style.width=Math.max(8,v)+'px';
+  document.getElementById('brushPreview').style.height=Math.max(8,v)+'px';
+  document.getElementById('brushPreview').style.background=currentColor;
+}
+
+function setTexture(t,el){
+  texture=t;
+  document.querySelectorAll('[id^="tb-"]').forEach(b=>{if(b.id!=='tb-eraser')b.classList.remove('active')});
+  el.classList.add('active');
+}
+
+function toggleEraser(el){
+  erasing=!erasing;
+  el.classList.toggle('active',erasing);
+  mc&&(mc.style.cursor=erasing?'cell':'crosshair');
+}
+
+function clearCanvas(){
+  if(!mctx)return;
+  pushUndo();
+  mctx.clearRect(0,0,mc.width,mc.height);
+  strokes=0;closedForms=0;usedColorSet.clear();sizeChanges=0;
+  document.getElementById('stat-strokes').textContent='0';
+  document.getElementById('stat-closed').textContent='0';
+  document.getElementById('stat-colors').textContent='0';
+  document.getElementById('stat-size').textContent='0';
+  document.getElementById('usedColors').innerHTML='';
+  document.getElementById('docLog').innerHTML='';
+  updateStageIndicator();
+}
+
+function saveDrawing(){
+  if(!mc)return;
+  const link=document.createElement('a');
+  link.download='mi-dibujo.png';
+  link.href=mc.toDataURL();
+  link.click();
+  showFeedbackMsg('💾 ¡Guardé tu obra de arte!','#16a34a','#f0fdf4');
+  spawnConfetti();
+}
+
+function updateColorPanel(){
+  const cont=document.getElementById('usedColors');
+  cont.innerHTML='';
+  usedColorSet.forEach(c=>{
+    const d=document.createElement('div');
+    d.style.cssText=`width:22px;height:22px;border-radius:50%;background:${c};border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.15)`;
+    cont.appendChild(d);
+  });
+}
+
+function updateStageIndicator(){
+  const si=document.getElementById('stageIndicator');
+  let icon='🌱',label='Explorando...',bg='#f3e8ff',col='#7c3aed';
+  if(strokes<3){icon='🌱';label='Explorando...';}
+  else if(closedForms===0&&strokes<10){icon='〰️';label='Garabateo libre';bg='#fff7ed';col='#c2410c';}
+  else if(closedForms>0&&strokes<15){icon='⭕';label='Garabateo\ncontrolado';bg='#fdf4ff';col='#7c3aed';}
+  else if(closedForms>2){icon='🌟';label='Preesquemático';bg='#f0fdf4';col='#16a34a';}
+  si.style.background=bg;
+  si.innerHTML=`<div style="font-size:24px">${icon}</div><p style="font-size:12px;font-weight:800;color:${col};margin-top:4px;white-space:pre-line">${label}</p>`;
+}
+
+function showFeedback(){
+  const m=feedbackMessages[msgIndex%feedbackMessages.length];
+  msgIndex++;
+  showFeedbackMsg(m[0],m[1],m[2]);
+}
+
+function showFeedbackMsg(txt,col,bg){
+  const b=document.getElementById('feedbackBox');
+  b.textContent=txt;b.style.background=bg;b.style.color=col;b.style.opacity='1';
+  if(feedbackTimer)clearTimeout(feedbackTimer);
+  feedbackTimer=setTimeout(()=>b.style.opacity='0',3500);
+}
+
+function addDocLog(){
+  const log=document.getElementById('docLog');
+  const now=new Date();
+  const t=`${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
+  const entry=document.createElement('div');
+  entry.textContent=`${t} — Trazo #${strokes} (${texture}, ${usedColorSet.size} colores)`;
+  log.appendChild(entry);
+  log.scrollTop=log.scrollHeight;
+}
+
+// ══════════════════════ CANVAS EVALUACIÓN ══════════════════
+let ec,ectx,epaint=false,evalColor='#ef4444';
+let evalStrokes=0,evalClosed=0,evalColorSet=new Set(),evalPoints=[],currentActivity=0;
+const activities=[null,
+  {title:'Misión 1: ¡Líneas Locas!',instr:'Dibuja al menos 5 líneas diferentes: curvas, rectas, zigzag.',check:(s,c,cl)=>s>=5},
+  {title:'Misión 2: ¡Círculos Mágicos!',instr:'Dibuja 3 círculos o formas cerradas.',check:(s,c,cl)=>cl>=3},
+  {title:'Misión 3: Arcoíris Feliz',instr:'Usa 4 colores diferentes en tu dibujo.',check:(s,c,cl)=>c>=4},
+  {title:'Misión 4: ¡Mi Figura!',instr:'Dibuja una figura que reconozcas: una persona, un sol, una casa, un corazón...',check:(s,c,cl)=>s>=3||(cl>=1)||(c>=2)},
+];
+let completedActs=new Set();
+
+function startActivity(n){
+  currentActivity=n;
+  const act=activities[n];
+  document.getElementById('evalTitle').textContent=act.title;
+  document.getElementById('evalInstr').textContent=act.instr;
+  document.getElementById('evalPanel').style.display='block';
+  document.getElementById('evalFeedback').textContent='¡Dibuja y luego presiona Listo! 🎨';
+  document.getElementById('evalFeedback').style.background='#f3e8ff';
+  document.getElementById('evalFeedback').style.color='#7c3aed';
+  evalStrokes=0;evalClosed=0;evalColorSet.clear();
+  ec=document.getElementById('evalCanvas');
+  ectx=ec.getContext('2d');
+  ectx.clearRect(0,0,ec.width,ec.height);
+  ectx.lineCap='round';ectx.lineJoin='round';
+  ec.onmousedown=eStartDraw;ec.onmousemove=eDraw;ec.onmouseup=eEndDraw;ec.onmouseleave=eEndDraw;
+  ec.ontouchstart=e=>{e.preventDefault();const t=e.touches[0];const r=ec.getBoundingClientRect();eStartDraw({offsetX:t.clientX-r.left,offsetY:t.clientY-r.top})};
+  ec.ontouchmove=e=>{e.preventDefault();const t=e.touches[0];const r=ec.getBoundingClientRect();eDraw({offsetX:t.clientX-r.left,offsetY:t.clientY-r.top})};
+  ec.ontouchend=eEndDraw;
+  document.getElementById('evalPanel').scrollIntoView({behavior:'smooth'});
+}
+
+function setEvalColor(c,el){
+  evalColor=c;
+  document.querySelectorAll('.eval-color').forEach(d=>d.style.borderColor='transparent');
+  if(el)el.style.borderColor='#1e293b';
+}
+
+function eStartDraw(e){
+  epaint=true;evalPoints=[];evalPoints.push({x:e.offsetX,y:e.offsetY});
+  ectx.beginPath();ectx.moveTo(e.offsetX,e.offsetY);
+  ectx.strokeStyle=evalColor;ectx.lineWidth=6;
+  evalColorSet.add(evalColor);
+}
+function eDraw(e){
+  if(!epaint)return;
+  evalPoints.push({x:e.offsetX,y:e.offsetY});
+  ectx.lineTo(e.offsetX,e.offsetY);ectx.stroke();
+}
+function eEndDraw(){
+  if(!epaint)return;
+  epaint=false;evalStrokes++;
+  if(isClosedForm(evalPoints))evalClosed++;
+}
+function clearEvalCanvas(){ectx&&ectx.clearRect(0,0,ec.width,ec.height);evalStrokes=0;evalClosed=0;evalColorSet.clear();}
+function closeEval(){document.getElementById('evalPanel').style.display='none';}
+
+function checkActivity(){
+  if(!currentActivity)return;
+  const act=activities[currentActivity];
+  const ok=act.check(evalStrokes,evalColorSet.size,evalClosed);
+  const fb=document.getElementById('evalFeedback');
+  if(ok){
+    fb.textContent='🌟 ¡Misión completada! ¡Eres increíble!';
+    fb.style.background='#dcfce7';fb.style.color='#15803d';
+    if(!completedActs.has(currentActivity)){
+      completedActs.add(currentActivity);
+      const star=document.getElementById('star'+currentActivity);
+      star.style.opacity='1';star.classList.add('star-anim');
+      document.getElementById('act'+currentActivity).classList.add('done');
+      updateProgress();
+      spawnConfetti();
+    }
+  } else {
+    const hints=['〰️ ¡Intenta dibujar más líneas!','⭕ ¡Cierra más las formas!','🎨 ¡Usa más colores!','🌱 ¡Sigue explorando!'];
+    fb.textContent=hints[currentActivity-1]||'¡Sigue intentando!';
+    fb.style.background='#fef9c3';fb.style.color='#ca8a04';
+  }
+}
+
+function updateProgress(){
+  const n=completedActs.size;
+  document.getElementById('progressText').textContent=`${n} / 4 actividades`;
+  document.getElementById('progressFill').style.width=(n/4*100)+'%';
+  if(n===4){
+    document.getElementById('celebracion').style.display='block';
+    spawnConfetti();spawnConfetti();
+    window.parent.postMessage({type:'ova_event',ovaId:1,action:'completed',completedActivities:4,score:100},'*');
+  }
+}
+
+// ══════════════════════ CONFETTI ══════════════════════
+function spawnConfetti(){
+  const cols=['#ef4444','#f97316','#eab308','#22c55e','#3b82f6','#8b5cf6','#ec4899'];
+  for(let i=0;i<30;i++){
+    const c=document.createElement('div');
+    c.className='confetti-piece';
+    c.style.cssText=`left:${Math.random()*100}vw;top:${Math.random()*20}vh;background:${cols[i%cols.length]};animation-delay:${Math.random()*.8}s;transform:rotate(${Math.random()*360}deg)`;
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),2500);
+  }
+}
+
+// ══════════════════════ INIT ══════════════════════
+window.addEventListener('resize',()=>{/* canvas fijo, no redimensionar */});
+</script>
+</body>
+</html>
