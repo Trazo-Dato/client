@@ -82,24 +82,34 @@ async function generateInsights() {
         <h1 class="text-xl font-black" style="color:#7c3aed">Dashboard Pedagógico</h1>
         <p class="text-sm text-gray-400">{{ auth.user?.name }} · George's Noble School</p>
       </div>
-      <div class="flex gap-2">
-        <NuxtLink to="/docente/evaluar"
-          class="px-4 py-2 rounded-xl text-sm font-bold bg-purple-600 text-white hover:bg-purple-700 transition flex items-center gap-2 shadow-sm">
-          ✏️🤖 Valorar Trazo
-        </NuxtLink>
-        <NuxtLink to="/docente/estudiantes"
-          class="px-4 py-2 rounded-xl text-sm font-bold border-2 border-purple-200 text-purple-700 hover:bg-purple-50 transition">
-          👥 Estudiantes
-        </NuxtLink>
-        <button @click="loadDemoData" :disabled="seedLoading"
-          class="px-3 py-2 rounded-xl text-xs font-bold border-2 border-dashed border-gray-300 text-gray-400 hover:border-purple-300 hover:text-purple-500 transition disabled:opacity-50">
-          {{ seedLoading ? '⏳...' : '🌱 Demo' }}
-        </button>
-        <button @click="auth.logout()"
-          class="px-4 py-2 rounded-xl text-sm font-bold border-2 border-gray-200 text-gray-500 hover:bg-gray-50 transition">
-          Salir
-        </button>
-      </div>
+      <ClientOnly>
+        <div class="flex gap-2 flex-wrap">
+          <NuxtLink to="/docente/evaluar"
+            class="px-4 py-2 rounded-xl text-sm font-bold bg-purple-600 text-white hover:bg-purple-700 transition flex items-center gap-2 shadow-sm">
+            ✏️🤖 Valorar Trazo
+          </NuxtLink>
+          <NuxtLink to="/docente/conocimiento"
+            class="px-4 py-2 rounded-xl text-sm font-bold border-2 border-purple-200 text-purple-700 hover:bg-purple-50 transition flex items-center gap-2">
+            🧠 Base de Conocimiento
+          </NuxtLink>
+          <NuxtLink to="/docente/historial"
+            class="px-4 py-2 rounded-xl text-sm font-bold border-2 border-blue-200 text-blue-700 hover:bg-blue-50 transition flex items-center gap-2">
+            📋 Historial
+          </NuxtLink>
+          <NuxtLink to="/docente/estudiantes"
+            class="px-4 py-2 rounded-xl text-sm font-bold border-2 border-purple-200 text-purple-700 hover:bg-purple-50 transition">
+            👥 Estudiantes
+          </NuxtLink>
+          <button @click="loadDemoData" :disabled="seedLoading"
+            class="px-3 py-2 rounded-xl text-xs font-bold border-2 border-dashed border-gray-300 text-gray-400 hover:border-purple-300 hover:text-purple-500 transition disabled:opacity-50">
+            {{ seedLoading ? '⏳...' : '🌱 Demo' }}
+          </button>
+          <button @click="auth.logout()"
+            class="px-4 py-2 rounded-xl text-sm font-bold border-2 border-gray-200 text-gray-500 hover:bg-gray-50 transition">
+            Salir
+          </button>
+        </div>
+      </ClientOnly>
     </div>
 
     <div class="container mx-auto px-4 py-6 max-w-6xl">
@@ -164,7 +174,7 @@ async function generateInsights() {
       <div class="bg-purple-50 rounded-2xl p-5 mb-6">
         <div class="flex items-center justify-between mb-3">
           <div>
-            <h2 class="font-black" style="color:#7c3aed">🤖 Insights del Grupo — Dante IA</h2>
+            <h2 class="font-black" style="color:#7c3aed">🤖 Insights del Grupo — Lápiz</h2>
             <p class="text-xs text-gray-400">Análisis pedagógico generado por Gemini 1.5 Flash</p>
           </div>
           <button @click="generateInsights" :disabled="insightsLoading"

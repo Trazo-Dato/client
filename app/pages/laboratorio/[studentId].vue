@@ -273,7 +273,7 @@ function resetUpload() {
             :disabled="uploadLoading"
             class="w-full mt-4 py-4 rounded-2xl font-black text-lg text-white transition-all disabled:opacity-50"
             style="background: linear-gradient(135deg, #7c3aed, #db2877)">
-            {{ uploadLoading ? 'Dante está analizando la imagen...' : '🤖 Analizar con Dante IA' }}
+            {{ uploadLoading ? 'Lápiz está analizando la imagen...' : '🤖 Analizar con Lápiz' }}
           </button>
         </div>
       </template>

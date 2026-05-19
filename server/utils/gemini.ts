@@ -325,5 +325,31 @@ function buildDemoChatResponse(userMessage: string): string {
     return "Si notas que la presión es muy fuerte o muy débil, realizar ejercicios de rasgado de papel o jugar con plastilina antes de dibujar ayudará a que sus manos calienten y regulen mejor la fuerza. 🖐️"
   }
   
+  
   return "Es una excelente pregunta. Recuerda que cada niño avanza a su propio ritmo. Mi recomendación general siempre será fomentar la expresión libre a través del juego, evitando forzar el agarre del lápiz prematuramente. ¡El trazo debe ser una experiencia feliz! 😊"
+}
+
+export async function generateEmbedding(text: string): Promise<number[]> {
+  const config = useRuntimeConfig()
+  const apiKey = config.geminiApiKey as string
+
+  if (!apiKey || apiKey === 'PENDIENTE_CONFIGURAR') {
+    // Retorna vector vacío si estamos en modo offline
+    return Array(768).fill(0)
+  }
+
+  const genAI = new GoogleGenerativeAI(apiKey)
+  // Utilizamos gemini-embedding-001 que es el modelo activo y estable
+  const model = genAI.getGenerativeModel({ model: 'gemini-embedding-001' })
+
+  try {
+    const result = await model.embedContent({
+      content: { parts: [{ text }] },
+      outputDimensionality: 768
+    })
+    return result.embedding.values
+  } catch (error) {
+    console.error('[Gemini] Error generando embedding:', error)
+    return Array(768).fill(0)
+  }
 }

@@ -35,7 +35,7 @@ onMounted(() => {
           <div class="text-5xl mb-3">🎨</div>
           <h3 class="font-black text-lg mb-2" style="color:#db2877">Laboratorio</h3>
           <p class="text-sm text-gray-500 leading-relaxed mb-4">
-            Canvas interactivo con análisis de 5 indicadores grafomotores en tiempo real y feedback de Dante IA
+            Canvas interactivo con análisis de 5 indicadores grafomotores en tiempo real y feedback de Lápiz
           </p>
           <NuxtLink to="/auth/login"
             class="inline-block text-xs bg-pink-100 text-pink-700 px-3 py-1.5 rounded-full font-bold hover:bg-pink-200 transition">

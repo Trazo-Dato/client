@@ -107,7 +107,7 @@ const levels = [
       <!-- Niveles -->
       <section class="mb-10">
         <h2 class="text-xl font-black mb-1" style="color:#7c3aed">Niveles de Desarrollo</h2>
-        <p class="text-sm text-gray-500 mb-5">Escala de progresión usada por Dante IA para clasificar el desempeño grafomotor</p>
+        <p class="text-sm text-gray-500 mb-5">Escala de progresión usada por Lápiz para clasificar el desempeño grafomotor</p>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div v-for="level in levels" :key="level.name"
             class="rounded-2xl p-5 border-2 shadow-sm"
